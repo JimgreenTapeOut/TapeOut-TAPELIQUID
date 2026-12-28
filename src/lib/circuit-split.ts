@@ -265,14 +265,13 @@ export async function readShareOrders(account: string): Promise<bigint[]> {
   return [...ids];
 }
 
-/** Reference TAPE price, 6 decimals: 0.185 USD. */
-export const TAPE_USD_6 = 185_000n;
 /** One NAND, in OKB. One hashrate point is minted from one NAND. */
 export const NAND_OKB = 4_000_000_000_000_000n;
 
-export function hashDayUsd(daily: bigint, weight: bigint): bigint {
-  if (weight <= 0n || daily <= 0n) return 0n;
-  return (daily * TAPE_USD_6) / (100_000_000n * weight);
+/** Daily USD of one hashrate point, 6 decimals. `tapeUsd6` is the live TAPE price. */
+export function hashDayUsd(daily: bigint, weight: bigint, tapeUsd6: bigint): bigint {
+  if (weight <= 0n || daily <= 0n || tapeUsd6 <= 0n) return 0n;
+  return (daily * tapeUsd6) / (100_000_000n * weight);
 }
 
 export function nandCostUsdt(okb6: bigint): bigint {

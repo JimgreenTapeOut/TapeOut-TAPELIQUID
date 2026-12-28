@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { formatUnits, type Hex } from "viem";
 import { tapeText, readTapePace } from "@/lib/tape-mine";
+import { useLiveTapePx } from "@/lib/tape-px";
 import { usdtText } from "@/lib/tape-spot";
 import { poolBalances, poolText } from "@/lib/tape-open-swap";
 import { Kline, type Bar } from "@/components/exchange/kline";
@@ -399,6 +400,7 @@ export function HashSpot({
   const [bars, setBars] = useState<Bar[]>([]);
   const [chase, setChase] = useState("");
   const [pace, setPace] = useState<{ daily: bigint; weight: bigint } | null>(null);
+  const tapePx = useLiveTapePx();
   const [scaleA, setScaleA] = useState("");
   const [scaleB, setScaleB] = useState("");
   const [scaleN, setScaleN] = useState(4);
@@ -566,7 +568,8 @@ export function HashSpot({
       typed = 0n;
     }
   }
-  const dayUsd = pace ? hashDayUsd(pace.daily, pace.weight) : 0n;
+  const tapeUsd6 = tapePx != null && tapePx > 0 ? BigInt(Math.round(tapePx * 1_000_000)) : 0n;
+  const dayUsd = pace && tapeUsd6 > 0n ? hashDayUsd(pace.daily, pace.weight, tapeUsd6) : 0n;
   const yieldPrice = (() => {
     if (side !== "buy") return 0n;
     if ((mode === "limit" || mode === "scale") && typed > 0n) return typed;
@@ -763,6 +766,9 @@ export function HashSpot({
         </PairFlyout>
         <div className="desk-px ml-auto text-right leading-tight xl:ml-0">
           <p className="font-mono text-sm">{money(midN)} <span className="text-[11px] text-ink/40">USDT0</span></p>
+          <p className="font-mono text-[11px] text-ink/45">
+            TAPE {tapePx != null && tapePx > 0 ? money(tapePx) : "—"}
+          </p>
         </div>
         <SpotStats
           zh={zh}
@@ -892,8 +898,10 @@ export function HashSpot({
             <button type="button" onClick={() => setSide("buy")} className={`h-10 text-sm ${side === "buy" ? "bg-ink" : "quiet-buy"}`}>{zh ? "买入" : "Buy"}</button>
             <button type="button" onClick={() => setSide("sell")} className={`h-10 text-sm ${side === "sell" ? "bg-sell text-[#fff7f8]" : "quiet-sell"}`}>{zh ? "卖出" : "Sell"}</button>
           </div>
-          <p className="mt-3 font-mono text-lg tabular-nums">{money(midN)} <span className="text-xs text-ink/45">USDT0</span></p>
-          {side === "buy" && yieldAt ? (
+          <p className="mt-3 font-mono text-lg tabular-nums">
+            {money(midN)} <span className="text-xs text-ink/45">USDT0</span>
+          </p>
+          {side === "buy" ? (
             <div className="yield-strip">
               <span className="text-[11px] leading-4 text-ink/55">
                 {mode === "limit" && typed > 0n
@@ -903,14 +911,28 @@ export function HashSpot({
                   : zh
                     ? "按卖一"
                     : "At the ask"}
-                <span className="mt-0.5 block text-[10px] tracking-wide text-ink/40">
-                  {zh ? "按当前排放估算" : "From today's emission"}
+                <span className="mt-0.5 block font-mono text-[10px] tracking-wide text-ink/55">
+                  {tapePx != null && tapePx > 0
+                    ? `TAPE ${money(tapePx)}`
+                    : zh
+                      ? "TAPE 现价读取中"
+                      : "Reading TAPE"}
                 </span>
               </span>
               <span className="text-right font-mono text-sm text-up">
-                {zh ? `年化 ${yieldAt.apy}%` : `${yieldAt.apy}% / yr`}
+                {yieldAt
+                  ? zh
+                    ? `年化 ${yieldAt.apy}%`
+                    : `${yieldAt.apy}% / yr`
+                  : "—"}
                 <span className="mt-0.5 block text-[11px] text-ink/70">
-                  {zh ? `${yieldAt.days.toLocaleString("en-US")} 天回本` : `${yieldAt.days.toLocaleString("en-US")} days back`}
+                  {yieldAt
+                    ? zh
+                      ? `${yieldAt.days.toLocaleString("en-US")} 天回本`
+                      : `${yieldAt.days.toLocaleString("en-US")} days back`
+                    : zh
+                      ? "现价没到，先不算"
+                      : "Waiting on the price"}
                 </span>
               </span>
             </div>

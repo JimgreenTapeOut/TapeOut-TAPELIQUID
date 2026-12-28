@@ -243,7 +243,7 @@ let snap: Snap | null = null;
 let snapFlight: Promise<Snap> | null = null;
 
 async function poolSnap(): Promise<Snap> {
-  if (snap && Date.now() - snap.at < 8_000) return snap;
+  if (snap && Date.now() - snap.at < 3_500) return snap;
   if (snapFlight) return snapFlight;
   snapFlight = (async () => {
     const bemUsdSoon = Promise.race([

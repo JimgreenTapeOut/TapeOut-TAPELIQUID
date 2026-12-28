@@ -501,7 +501,8 @@ async function loadTapeMine(account: string | null, onHead?: (board: TapeBoard) 
       if (typeof gates !== "bigint") continue;
       const on = Boolean(seatRow[3]);
       const held = heldIds.has(mineIds[i]);
-      const yours = on && seatOwner === mine;
+      const seatWho = typeof seatRow[0] === "string" ? seatRow[0].toLowerCase() : "";
+      const yours = on && seatWho === mine;
       const share = yours && weight > 0n ? (daily * gates) / weight : 0n;
       seats.push({ id: String(mineIds[i]), gates: gates.toString(), on, pending: pendingAmt, share: tapeText(share), held, yours });
     }

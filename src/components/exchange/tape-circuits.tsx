@@ -9,7 +9,7 @@ import {
 } from "@/lib/xlayer";
 import { claimFreshCircuit, readCircuitLocks, type CircuitSeat } from "@/lib/tape-lock";
 import { readSeatFlags, readTapePace, tapeText } from "@/lib/tape-mine";
-import { readOpenBook } from "@/lib/tape-open-candles";
+import { useLiveTapePx } from "@/lib/tape-px";
 import { Hint, verifyCopy } from "@/components/exchange/hint";
 import { Kline, type Bar } from "@/components/exchange/kline";
 import { currentAccount, onAccount } from "@/lib/wallet";
@@ -157,7 +157,7 @@ export function TapeCircuits({ zh }: { zh: boolean }) {
   const [note, setNote] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [miss, setMiss] = useState(false);
-  const [tapePx, setTapePx] = useState<number | null>(null);
+  const tapePx = useLiveTapePx();
   const [flags, setFlags] = useState<Record<string, boolean>>({});
   const [checks, setChecks] = useState<Record<string, CircuitCheck>>({});
 
@@ -193,12 +193,6 @@ export function TapeCircuits({ zh }: { zh: boolean }) {
       readTapePace()
         .then((next) => {
           if (!dead && next) setPace(next);
-        })
-        .catch(() => undefined);
-      readOpenBook()
-        .then((book) => {
-          if (dead || !(book.price > 0)) return;
-          setTapePx(book.price);
         })
         .catch(() => undefined);
       readCircuitPrints()
@@ -384,8 +378,10 @@ export function TapeCircuits({ zh }: { zh: boolean }) {
           </div>
           <p className="text-right font-mono text-[12px] leading-5 text-ink/55">
             {zh ? "在售" : "Listed"} {lists.length}
-            <br />
+            <span className="px-1 text-ink/25">·</span>
             {zh ? "钱包" : "Wallet"} {owned.length}
+            <br />
+            {tapePx != null && tapePx > 0 ? `TAPE ${num(tapePx, 4)}` : "TAPE —"}
             <br />
             {zh ? "锁着" : "Locked"} {locked.length}
           </p>
@@ -411,8 +407,8 @@ export function TapeCircuits({ zh }: { zh: boolean }) {
         <p className="mt-3 hidden max-w-3xl text-[12px] leading-6 text-ink/50 lg:block">
           {pace
             ? zh
-              ? `今日排放 ${cutTape(pace.daily)} TAPE · 全网权重 ${pace.weight.toLocaleString("en-US")}。日产出按已经开工估算，没开工不是到账。日产能价单位是 USDT0 / 每日 1 TAPE。`
-              : `Emission ${cutTape(pace.daily)} TAPE · weight ${pace.weight.toLocaleString("en-US")}. Daily output assumes the circuit is already mining.`
+              ? `今日排放 ${cutTape(pace.daily)} TAPE · 全网权重 ${pace.weight.toLocaleString("en-US")}。${tapePx != null && tapePx > 0 ? `TAPE 现价 ${num(tapePx, 4)} USDT。` : "TAPE 现价还没读到。"}回本天数和年化按这个现价重算，价一变数字就变。没读到写成 —，不写成 0。日产出按已经开工估算。`
+              : `Emission ${cutTape(pace.daily)} TAPE · weight ${pace.weight.toLocaleString("en-US")}. ${tapePx != null && tapePx > 0 ? `TAPE is ${num(tapePx, 4)} USDT.` : "TAPE price is not in yet."} Payback and APR follow that price. A missing price is —, not zero.`
             : zh
               ? "全网权重还没读到。不估日产出。"
               : "Network weight is not in yet."}
@@ -577,6 +573,7 @@ export function TapeCircuits({ zh }: { zh: boolean }) {
                 const mine = account != null && row.seller.toLowerCase() === account.toLowerCase();
                 const open = pick === row.id.toString();
                 const cut = (row.price * 20n) / 10000n;
+                const back = payback(row.price, share, tapePx);
                 return (
                   <li
                     key={row.id.toString()}
@@ -634,6 +631,30 @@ export function TapeCircuits({ zh }: { zh: boolean }) {
                       />{" "}
                       {num(day, 2)}
                     </p>
+                    <p className="mt-1 text-[12px] leading-5 text-ink/70">
+                      <Hint
+                        label={zh ? "回本" : "Payback"}
+                        text={
+                          zh
+                            ? "卖价除以估算日产乘以现在的 TAPE 现价。现价变了，天数就变。"
+                            : "Ask divided by estimated daily TAPE at the live TAPE price."
+                        }
+                      />{" "}
+                      {back.days != null ? `${num(back.days, 1)} ${zh ? "天" : "d"}` : "—"}
+                      <span className="px-1.5 text-ink/25">·</span>
+                      <Hint
+                        label={zh ? "年化" : "APR"}
+                        text={
+                          zh
+                            ? "365 除以回本天数。跟着 TAPE 现价走，不是承诺。"
+                            : "365 divided by the payback. It follows the live TAPE price."
+                        }
+                      />{" "}
+                      {back.year != null ? `${num(back.year, 1)}%` : "—"}
+                      {tapePx != null && tapePx > 0 ? (
+                        <span className="text-ink/40"> · TAPE {num(tapePx, 4)}</span>
+                      ) : null}
+                    </p>
                     {open ? (
                       <p className="mt-1 text-[12px] text-ink/45">
                         {zh ? "手续费" : "Fee"} {usdtText(cut, 4)} · {zh ? "卖方实收" : "Seller"}{" "}
@@ -678,7 +699,7 @@ export function TapeCircuits({ zh }: { zh: boolean }) {
               })}
             </ul>
             <div className="mt-3 hidden max-h-[34rem] overflow-auto bg-card lg:block">
-              <table className="w-full min-w-[64rem] text-left text-[12px]">
+              <table className="w-full min-w-[76rem] text-left text-[12px]">
                 <thead className="sticky top-0 bg-foil/90 text-ink/45">
                   <tr>
                     {[
@@ -722,8 +743,20 @@ export function TapeCircuits({ zh }: { zh: boolean }) {
                       [
                         zh ? "日产能价" : "Day px",
                         zh
-                          ? "卖价除以估算日产。单位是 USDT0 / 每日 1 TAPE。只用来比较。"
-                          : "Ask divided by estimated daily TAPE. USDT0 per 1 TAPE per day.",
+                          ? "卖价除以估算日产。单位是 USDT0 / 每日 1 TAPE。只用来比较，不随现价变。"
+                          : "Ask divided by estimated daily TAPE. USDT0 per 1 TAPE per day. It does not move with the spot.",
+                      ],
+                      [
+                        zh ? "回本" : "Payback",
+                        zh
+                          ? "卖价除以估算日产乘以现在的 TAPE 现价。现价变了，天数就变。不是承诺。"
+                          : "Ask divided by estimated daily TAPE at the live TAPE price. Not a promise.",
+                      ],
+                      [
+                        zh ? "年化" : "APR",
+                        zh
+                          ? "365 除以回本天数。跟着 TAPE 现价走，不是承诺。"
+                          : "365 divided by the payback. It follows the live TAPE price. Not a promise.",
                       ],
                       [
                         zh ? "卖家" : "Seller",
@@ -745,7 +778,7 @@ export function TapeCircuits({ zh }: { zh: boolean }) {
                 <tbody>
                   {book.length === 0 ? (
                     <tr>
-                      <td colSpan={11} className="px-3 py-10 text-center text-ink/45">
+                      <td colSpan={13} className="px-3 py-10 text-center text-ink/45">
                         {miss
                           ? zh
                             ? "盘口这一次没读到。不要当成没有货。"
@@ -765,6 +798,7 @@ export function TapeCircuits({ zh }: { zh: boolean }) {
                       account != null && row.seller.toLowerCase() === account.toLowerCase();
                     const cut = (row.price * 20n) / 10000n;
                     const on = pick === row.id.toString();
+                    const back = payback(row.price, share, tapePx);
                     return (
                       <tr
                         key={row.id.toString()}
@@ -802,6 +836,12 @@ export function TapeCircuits({ zh }: { zh: boolean }) {
                         </td>
                         <td className="px-3 py-2.5 text-right font-mono tabular-nums">
                           {num(day, 2)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                          {back.days != null ? `${num(back.days, 1)}` : "—"}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono tabular-nums text-up">
+                          {back.year != null ? `${num(back.year, 1)}%` : "—"}
                         </td>
                         <td className="px-3 py-2.5 font-mono text-ink/60">
                           {mine ? (zh ? "我" : "Me") : short(row.seller)}

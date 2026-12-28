@@ -358,7 +358,6 @@ function TerminalBar({
         <Suspense fallback={null}>
           <FeeBook bar />
         </Suspense>
-        <LocaleMenu bar />
         <ThemeButton night={night} setNight={setNight} />
       </span>
     </footer>
@@ -646,9 +645,10 @@ function Header({
             className="size-6 rounded-full"
           />
         </button>
-        <div className="ml-auto flex items-center">
+        <div className="ml-auto flex items-center gap-1">
           <ChainSwitch compact onJump={openDesk} />
           <ConnectButton compact />
+          <LocaleMenu />
         </div>
       </div>
       <div className="hidden h-12 items-center gap-1 lg:flex">
@@ -711,6 +711,7 @@ function Header({
           >
             {zh ? "资产" : "Portfolio"}
           </button>
+          <LocaleMenu />
         </div>
       </div>
       <nav className="hidden items-center gap-0.5 overflow-x-auto border-t border-gold/30 py-1 lg:flex">

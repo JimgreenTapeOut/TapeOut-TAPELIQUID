@@ -10,12 +10,12 @@ const NUMS: { id: NumStyle; label: string }[] = [
   { id: "space", label: "1 234,56" },
 ];
 
-const LANGS: { id: Locale; label: string }[] = [
-  { id: "en", label: "English" },
-  { id: "fr", label: "Français" },
-  { id: "zh", label: "简体中文" },
-  { id: "ko", label: "한국어" },
-  { id: "es", label: "Español" },
+const LANGS: { id: Locale; mark: string; label: string }[] = [
+  { id: "zh", mark: "中文", label: "简体中文" },
+  { id: "en", mark: "EN", label: "English" },
+  { id: "fr", mark: "FR", label: "Français" },
+  { id: "ko", mark: "한국", label: "한국어" },
+  { id: "es", mark: "ES", label: "Español" },
 ];
 
 const WORD = {
@@ -30,34 +30,34 @@ const WORD = {
   reset: { zh: "重置", en: "Reset", fr: "Réinitialiser", ko: "재설정", es: "Restablecer" },
 } as const;
 
-export function LocaleMenu({ embedded = false, bar = false }: { embedded?: boolean; bar?: boolean } = {}) {
+export function LocaleMenu({ embedded = false }: { embedded?: boolean } = {}) {
   const locale = useExchange((s) => s.locale);
   const num = useExchange((s) => s.num);
   const setLocale = useExchange((s) => s.setLocale);
   const setNum = useExchange((s) => s.setNum);
   const [open, setOpen] = useState(false);
-  const [langs, setLangs] = useState(false);
   const [box, setBox] = useState<{ top?: number; bottom?: number; right: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const current = LANGS.find((row) => row.id === locale) ?? LANGS[0];
 
   useEffect(() => {
     if (!open || !btn.current) return;
     const place = () => {
       const rect = btn.current?.getBoundingClientRect();
       if (!rect) return;
-      const width = 176;
+      const width = 220;
       const margin = 8;
       let right = window.innerWidth - rect.right;
       if (window.innerWidth - right - width < margin) right = window.innerWidth - margin - width;
       if (right < margin) right = margin;
       const below = window.innerHeight - rect.bottom;
       const above = rect.top;
-      const up = below < 240 && above > below;
+      const up = below < 280 && above > below;
       setBox(
         up
-          ? { bottom: Math.max(margin, window.innerHeight - rect.top + 6), right }
-          : { top: rect.bottom + 6, right },
+          ? { bottom: Math.max(margin, window.innerHeight - rect.top + 8), right }
+          : { top: rect.bottom + 8, right },
       );
     };
     place();
@@ -67,43 +67,36 @@ export function LocaleMenu({ embedded = false, bar = false }: { embedded?: boole
         return;
       setOpen(false);
     };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
     const id = window.setTimeout(() => document.addEventListener("pointerdown", close), 0);
     window.addEventListener("resize", place);
+    window.addEventListener("keydown", onKey);
     return () => {
       window.clearTimeout(id);
       document.removeEventListener("pointerdown", close);
       window.removeEventListener("resize", place);
+      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
   if (embedded) {
-    const current = LANGS.find((row) => row.id === locale)?.label ?? "";
     return (
-      <div className="py-1">
-        <button
-          type="button"
-          className="flex h-12 w-full items-center justify-between px-4 text-left text-[15px] text-ink/80"
-          aria-expanded={langs}
-          onClick={(event) => {
-            event.stopPropagation();
-            setLangs((on) => !on);
-          }}
-        >
-          <span>{WORD.lang[locale]}</span>
-          <span className="text-ink/45">{langs ? (locale === "zh" ? "收起" : "Hide") : current}</span>
-        </button>
-        {langs
-          ? LANGS.map((row) => (
-              <button
-                key={row.id}
-                type="button"
-                className={`flex h-12 w-full items-center px-4 text-left text-[15px] ${locale === row.id ? "text-ink" : "text-ink/80"}`}
-                onClick={() => setLocale(row.id)}
-              >
-                {row.label}
-              </button>
-            ))
-          : null}
+      <div className="px-4 py-3">
+        <p className="text-[11px] tracking-[0.16em] text-ink/45">{WORD.lang[locale]}</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {LANGS.map((row) => (
+            <button
+              key={row.id}
+              type="button"
+              className={`lang-chip ${locale === row.id ? "lang-chip-on" : ""}`}
+              onClick={() => setLocale(row.id)}
+            >
+              {row.label}
+            </button>
+          ))}
+        </div>
       </div>
     );
   }
@@ -115,12 +108,13 @@ export function LocaleMenu({ embedded = false, bar = false }: { embedded?: boole
         type="button"
         aria-label={WORD.lang[locale]}
         aria-expanded={open}
-        className={`grid place-items-center rounded-md text-ink/80 hover:bg-foil ${bar ? "size-7" : "size-9"}`}
+        aria-haspopup="listbox"
+        className="lang-switch"
         onClick={() => setOpen((on) => !on)}
       >
         <svg
           viewBox="0 0 24 24"
-          className="size-[18px]"
+          className="size-3.5 shrink-0"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.6"
@@ -129,44 +123,81 @@ export function LocaleMenu({ embedded = false, bar = false }: { embedded?: boole
           <circle cx="12" cy="12" r="8" />
           <path d="M4 12h16M12 4c2.2 2.4 2.2 13.6 0 16M12 4c-2.2 2.4-2.2 13.6 0 16" />
         </svg>
-        <span className="menu-word">{WORD.lang[locale]}</span>
+        <span>{current.mark}</span>
+        <svg
+          viewBox="0 0 12 12"
+          className={`size-2.5 shrink-0 opacity-60 transition-transform ${open ? "rotate-180" : ""}`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          aria-hidden
+        >
+          <path d="M2.5 4.5 6 8l3.5-3.5" />
+        </svg>
       </button>
       {open && box
         ? createPortal(
             <div
               ref={panel}
-              className="fixed z-[90] max-h-[min(24rem,calc(100dvh-1rem))] w-44 overflow-y-auto rounded-lg border border-gold bg-card py-2 text-sm text-ink shadow-plate"
+              role="listbox"
+              aria-label={WORD.lang[locale]}
+              className="lang-panel fixed z-[90] w-[13.75rem] overflow-hidden rounded-xl border border-gold bg-card text-sm text-ink shadow-plate"
               style={{ top: box.top, bottom: box.bottom, right: box.right }}
             >
-              <p className="px-3 py-1 text-xs text-ink/45">{WORD.num[locale]}</p>
-              {NUMS.map((row) => (
-                <button
-                  key={row.id}
-                  type="button"
-                  className={`block w-full px-3 py-1.5 text-left ${num === row.id ? "text-up" : "text-ink/80"}`}
-                  onClick={() => setNum(row.id)}
-                >
-                  {row.label}
-                </button>
-              ))}
-              <p className="mt-2 px-3 py-1 text-xs text-ink/45">{WORD.lang[locale]}</p>
+              <p className="px-3 pb-1 pt-2.5 text-[10px] tracking-[0.16em] text-ink/40">
+                {WORD.lang[locale]}
+              </p>
               {LANGS.map((row) => (
                 <button
                   key={row.id}
                   type="button"
-                  className={`block w-full px-3 py-1.5 text-left ${locale === row.id ? "text-up" : "text-ink/80"}`}
-                  onClick={() => setLocale(row.id)}
+                  role="option"
+                  aria-selected={locale === row.id}
+                  className="lang-row"
+                  data-on={locale === row.id ? "true" : "false"}
+                  onClick={() => {
+                    setLocale(row.id);
+                    setOpen(false);
+                  }}
                 >
-                  {row.label}
+                  <span>{row.label}</span>
+                  {locale === row.id ? (
+                    <svg viewBox="0 0 16 16" className="size-3.5 text-up" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                      <path d="M3.5 8.2 6.4 11l6.1-6" />
+                    </svg>
+                  ) : (
+                    <span className="lang-code">{row.mark}</span>
+                  )}
                 </button>
               ))}
-              <div className="mx-3 my-1 border-t border-gold" />
+              <div className="mx-3 my-1 border-t border-gold/40" />
+              <p className="px-3 py-1 text-[10px] tracking-[0.16em] text-ink/40">{WORD.num[locale]}</p>
+              {NUMS.map((row) => (
+                <button
+                  key={row.id}
+                  type="button"
+                  className="lang-row font-mono text-[12px]"
+                  data-on={num === row.id ? "true" : "false"}
+                  onClick={() => setNum(row.id)}
+                >
+                  <span>{row.label}</span>
+                  {num === row.id ? (
+                    <svg viewBox="0 0 16 16" className="size-3.5 text-up" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                      <path d="M3.5 8.2 6.4 11l6.1-6" />
+                    </svg>
+                  ) : (
+                    <span className="lang-code" />
+                  )}
+                </button>
+              ))}
+              <div className="mx-3 my-1 border-t border-gold/40" />
               <button
                 type="button"
-                className="block w-full px-3 py-1.5 text-left text-up"
+                className="lang-row text-ink/70"
                 onClick={() => {
                   setNum("us");
                   setLocale("zh");
+                  setOpen(false);
                 }}
               >
                 {WORD.reset[locale]}
