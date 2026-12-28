@@ -9,7 +9,7 @@ import { SpotStats } from "@/components/exchange/spot-stats";
 import { announceFill, readPrefs, useDeskPrefs } from "@/lib/desk-prefs";
 import { markDeskFill } from "@/lib/red-packet";
 import { tradeStepText } from "@/lib/trade-step";
-import { tapePoolCandles, readOpenBook, type OpenBook } from "@/lib/tape-open-candles";
+import { tapePoolCandles, readOpenBook, tapeBookReady, type OpenBook } from "@/lib/tape-open-candles";
 import type { CandleFrame } from "@/lib/bem-ohlcv";
 import { currentAccount, onAccount } from "@/lib/wallet";
 import { useExchange } from "@/lib/exchange-store";
@@ -47,17 +47,6 @@ const POOL = "0x58eaD5b41Cfd3627791D439402dd65571c286484";
 
 function connectHere() {
   return import("@/lib/xlayer").then((mod) => mod.connectXLayer());
-}
-
-function seedBars(): Bar[] {
-  try {
-    const n = Number(sessionStorage.getItem("tl-tape-px") || "");
-    if (!(n > 0)) return [];
-    const t = Math.floor(Date.now() / 1000 / 3600) * 3600;
-    return [{ t, o: n, h: n, l: n, c: n, v: 0 }];
-  } catch {
-    return [];
-  }
 }
 
 type Mode = "market" | "limit" | "chase" | "scale" | "twap";
@@ -257,7 +246,8 @@ export function PoolSpot({
   const [account, setAccount] = useState<string | null>(currentAccount());
   const [book, setBook] = useState<OpenBook | null>(null);
   const [supply, setSupply] = useState<number | null>(null);
-  const [bars, setBars] = useState<Bar[]>(seedBars);
+  const [bars, setBars] = useState<Bar[]>([]);
+  const [chartBusy, setChartBusy] = useState(true);
   const [frame, setFrame] = useState<CandleFrame>("1h");
   const [mode, setMode] = useState<Mode>("market");
   const [menu, setMenu] = useState(false);
@@ -346,20 +336,24 @@ export function PoolSpot({
           }
         })
         .catch(() => undefined);
-      window.setTimeout(() => {
-        if (dead) return;
-        tapePoolCandles(frame, pair)
-          .then((rows) => {
-            if (!dead) setBars(rows);
-          })
-          .catch(() => undefined);
-      }, 700);
+      tapePoolCandles(frame, pair)
+        .then((rows) => {
+          if (dead) return;
+          setBars(rows);
+          setChartBusy(rows.length === 0 && !tapeBookReady());
+        })
+        .catch(() => {
+          if (!dead) setChartBusy(!tapeBookReady());
+        });
     };
     pull();
     const id = window.setInterval(pull, 12_000);
+    const onBook = () => pull();
+    window.addEventListener("tape-open-book", onBook);
     return () => {
       dead = true;
       window.clearInterval(id);
+      window.removeEventListener("tape-open-book", onBook);
     };
   }, [frame, pair]);
 
@@ -1157,9 +1151,14 @@ export function PoolSpot({
         <SpotStats
           zh={zh}
           cap={supply != null && (book?.price ?? 0) > 0 ? supply * (book?.price ?? 0) : null}
-          vol={book ? book.volume : null}
+          vol={active === "bem" ? (book?.volumeBem ?? null) : active === "okb" ? (book?.volumeOkb ?? null) : (book?.volume ?? null)}
+          base={active === "bem" ? (book?.baseBem ?? null) : active === "okb" ? (book?.baseOkb ?? null) : (book?.baseVolume ?? null)}
           capUnit="USDT"
           volUnit="USDT"
+          baseUnit="TAPE"
+          volName={zh ? "24h成交额" : "24h turnover"}
+          baseName={zh ? "24h成交量" : "24h volume"}
+          volEmpty={zh ? "统计中" : "Counting"}
         />
         <button
           type="button"
@@ -1196,6 +1195,7 @@ export function PoolSpot({
           <Kline
             bars={bars}
             mark={mid}
+            busy={chartBusy}
             lang={zh ? "zh" : "en"}
             desk="spot"
             frame={frame}
@@ -1306,13 +1306,13 @@ export function PoolSpot({
                     </button>
                   );
                 })}
-                <p className="border-y border-gold/30 px-2 py-1 font-mono text-sm">
-                  {money(mid)}
-                  <span className="ml-2 text-[11px] text-ink/40">
-                    {spread > 0
-                      ? `${money(spread)} · ${mid > 0 ? ((spread / mid) * 100).toFixed(3) : "0"}%`
-                      : ""}
-                  </span>
+                <p className="book-mid border-y border-gold/30 px-2 py-1 font-mono text-sm">
+                  <span>{money(mid)}</span>
+                  {spread > 0 ? (
+                    <span className="text-[11px] text-ink/55">
+                      {money(spread)} · {mid > 0 ? ((spread / mid) * 100).toFixed(3) : "0"}%
+                    </span>
+                  ) : null}
                 </p>
                 {bidView.map((level, index) => {
                   const cum = cumFrom(bidView, index, false);

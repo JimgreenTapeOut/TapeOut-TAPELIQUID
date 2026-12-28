@@ -599,15 +599,20 @@ function Header({
     }
     askTrade();
   };
-  const row = (label: string, on: boolean, run: () => void) => (
+  const row = (label: string, on: boolean, run: () => void, icon?: string) => (
     <button
       type="button"
       onClick={() => {
         setMenu(false);
         run();
       }}
-      className={`flex h-12 w-full items-center px-4 text-left text-[15px] ${on ? "text-ink" : "text-ink/80"}`}
+      className={`flex items-center gap-3 text-left text-[15px] ${on ? "text-ink" : "text-ink/80"} ${icon ? "mx-3 mb-1.5 h-11 w-[calc(100%-1.5rem)] rounded-md border border-gold/40 bg-card px-3" : "h-12 w-full px-4"}`}
     >
+      {icon ? (
+        <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+          <path d={icon} />
+        </svg>
+      ) : null}
       {label}
     </button>
   );
@@ -714,26 +719,32 @@ function Header({
           <LocaleMenu />
         </div>
       </div>
-      <nav className="hidden items-center gap-0.5 overflow-x-auto border-t border-gold/30 py-1 lg:flex">
-        {item(zh ? "工房" : "Workshop", floor === "shop" && shop === "book", () => {
-          setShop("book");
-          go("shop", "book");
-        })}
-        {item(zh ? "TapeOut 合约" : "TapeOut book", floor === "shop" && shop !== "book", () => {
-          setShop("gate");
-          go("shop", "gate");
-        })}
-        {item(zh ? "流片" : "Tape-out", floor === "canvas", () => go("canvas", "canvas"))}
-        {item(zh ? "练习" : "Practice", floor === "paper", () => go("paper", "paper"))}
-        {item(zh ? "金库" : "Vault", floor === "mine" && (place === "vault" || place === "bid"), () =>
-          go("mine", "vault"),
-        )}
-        {item(zh ? "借贷" : "Lend", floor === "mine" && place === "lend", () => go("mine", "lend"))}
-        {item(zh ? "期贷" : "Term", floor === "mine" && place === "term", () => go("mine", "term"))}
-        {item(zh ? "质押" : "Stake", floor === "mine" && place === "stake", () =>
-          go("mine", "stake"),
-        )}
-        {item(zh ? "销毁" : "Burn", floor === "mine" && place === "ash", () => go("mine", "ash"))}
+      <nav className="hidden items-center gap-1.5 overflow-x-auto border-t border-gold/30 px-1 py-1.5 lg:flex">
+        {(
+          [
+            [zh ? "工房" : "Workshop", floor === "shop" && shop === "book", () => { setShop("book"); go("shop", "book"); }, "M4 9h16v11H4zM8 9V6h8v3"],
+            [zh ? "TapeOut 合约" : "TapeOut book", floor === "shop" && shop !== "book", () => { setShop("gate"); go("shop", "gate"); }, "M7 3h10v6H7zM5 11h14v10H5z"],
+            [zh ? "流片" : "Tape-out", floor === "canvas", () => go("canvas", "canvas"), "M4 16l6-8 4 5 2-3 4 6H4z"],
+            [zh ? "练习" : "Practice", floor === "paper", () => go("paper", "paper"), "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v5l3 2"],
+            [zh ? "金库" : "Vault", floor === "mine" && (place === "vault" || place === "bid"), () => go("mine", "vault"), "M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3"],
+            [zh ? "借贷" : "Lend", floor === "mine" && place === "lend", () => go("mine", "lend"), "M4 8h16M4 16h16M8 5v14M16 5v14"],
+            [zh ? "期贷" : "Term", floor === "mine" && place === "term", () => go("mine", "term"), "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"],
+            [zh ? "质押" : "Stake", floor === "mine" && place === "stake", () => go("mine", "stake"), "M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"],
+            [zh ? "销毁" : "Burn", floor === "mine" && place === "ash", () => go("mine", "ash"), "M12 3c2 3 3 5 3 7a3 3 0 1 1-6 0c0-2 1-4 3-7zM8 20h8"],
+          ] as const
+        ).map(([label, on, run, icon]) => (
+          <button
+            key={label}
+            type="button"
+            onClick={run}
+            className={`flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-xs ${on ? "border-ink bg-foil text-ink" : "border-gold/45 bg-card text-ink hover:border-ink/50"}`}
+          >
+            <svg viewBox="0 0 24 24" className="size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+              <path d={icon} />
+            </svg>
+            {label}
+          </button>
+        ))}
       </nav>
       {menu && !wide && typeof document !== "undefined"
         ? createPortal(
@@ -765,26 +776,27 @@ function Header({
                 {row(zh ? "工房" : "Workshop", floor === "shop" && shop === "book", () => {
                   setShop("book");
                   go("shop", "book");
-                })}
+                }, "M4 9h16v11H4zM8 9V6h8v3")}
                 {row("TapeOut", floor === "shop" && shop !== "book", () => {
                   setShop("gate");
                   go("shop", "gate");
-                })}
-                {row(zh ? "流片" : "Tape-out", floor === "canvas", () => go("canvas", "canvas"))}
-                {row(zh ? "练习" : "Practice", floor === "paper", () => go("paper", "paper"))}
+                }, "M7 3h10v6H7zM5 11h14v10H5z")}
+                {row(zh ? "流片" : "Tape-out", floor === "canvas", () => go("canvas", "canvas"), "M4 16l6-8 4 5 2-3 4 6H4z")}
+                {row(zh ? "练习" : "Practice", floor === "paper", () => go("paper", "paper"), "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v5l3 2")}
                 {row(
                   zh ? "金库" : "Vault",
                   floor === "mine" && (place === "vault" || place === "bid"),
                   () => go("mine", "vault"),
+                  "M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3",
                 )}
-                {row(zh ? "借贷" : "Lend", floor === "mine" && place === "lend", () => go("mine", "lend"))}
-                {row(zh ? "期贷" : "Term", floor === "mine" && place === "term", () => go("mine", "term"))}
+                {row(zh ? "借贷" : "Lend", floor === "mine" && place === "lend", () => go("mine", "lend"), "M4 8h16M4 16h16M8 5v14M16 5v14")}
+                {row(zh ? "期贷" : "Term", floor === "mine" && place === "term", () => go("mine", "term"), "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z")}
                 {row(zh ? "质押" : "Stake", floor === "mine" && place === "stake", () =>
                   go("mine", "stake"),
-                )}
+                "M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z")}
                 {row(zh ? "销毁" : "Burn", floor === "mine" && place === "ash", () =>
                   go("mine", "ash"),
-                )}
+                "M12 3c2 3 3 5 3 7a3 3 0 1 1-6 0c0-2 1-4 3-7zM8 20h8")}
                 {row("OTC", false, () => {
                   openOtcDesk();
                   setDesk("spot");

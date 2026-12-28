@@ -207,6 +207,7 @@ export function Kline({
   frame,
   onFrame,
   onPrice,
+  busy = false,
 }: {
   bars: Bar[];
   entry?: number;
@@ -221,6 +222,7 @@ export function Kline({
   frame?: string;
   onFrame?: (id: string) => void;
   onPrice?: (px: number) => void;
+  busy?: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const [py, setPy] = useState<number | null>(null);
@@ -369,18 +371,16 @@ export function Kline({
       </div>
     ) : null;
 
-  if (!all.length) {
-    return (
-      <div>
-        {frameBar}
-        <div className="grid min-h-52 place-items-center px-4 py-8">
-          <div className="logo-sea" aria-hidden>
-            <img src="/mark.jpg" alt="" />
-          </div>
-        </div>
+  const empty = (
+    <div>
+      {frameBar}
+      <div className="grid min-h-52 place-items-center px-4 py-10 text-center">
+        <p className="text-base text-ink/80">{busy ? (zh ? "加载中" : "Loading") : zh ? "暂无数据" : "No data yet"}</p>
       </div>
-    );
-  }
+    </div>
+  );
+
+  if (!all.length) return empty;
   const viewCount = Math.min(all.length, Math.max(8, zoom));
   const maxEdge = Math.max(0, all.length - viewCount);
   const shownEdge = Math.min(Math.max(0, edge), maxEdge);
@@ -390,7 +390,7 @@ export function Kline({
   const rows = all
     .slice(start, Math.min(all.length, Math.ceil(startFloat + viewCount)))
     .filter((bar) => Number.isFinite(bar?.c));
-  if (!rows.length) return null;
+  if (!rows.length) return empty;
 
   const ma7 = sma(all, 7).slice(start, start + rows.length);
   const ma25 = sma(all, 25).slice(start, start + rows.length);

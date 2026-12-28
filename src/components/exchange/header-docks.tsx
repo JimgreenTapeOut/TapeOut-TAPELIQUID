@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatUnits } from "viem";
 import { useExchange } from "@/lib/exchange-store";
-import { BSC, BSC_SAFE, XLAYER_SAFE, readBalances } from "@/lib/bsc";
+import { BSC, BSC_SAFE, FEE_TO, XLAYER_SAFE, readBalances } from "@/lib/bsc";
 import { readOkb, XLAYER } from "@/lib/xlayer";
 import {
   CLAIM_STEPS,
@@ -50,44 +50,45 @@ async function tokenBalance(rpc: string, token: string, holder: string): Promise
 
 const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
+async function rpc(url: string, method: string, params: unknown[]): Promise<unknown> {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  });
+  const json = (await res.json()) as { result?: unknown };
+  return json.result;
+}
+
 async function recentFees(): Promise<{ side: "in" | "out"; k: string; v: string; href: string }[]> {
   const books = [
-    { rpc: BSC.rpc, token: BSC.usdt, dec: 18, k: "USDT", scan: BSC.explorer, who: BSC_SAFE },
-    { rpc: BSC.rpc, token: BSC.bem, dec: 8, k: "BEM", scan: BSC.explorer, who: BSC_SAFE },
-    { rpc: XLAYER.rpc, token: X_USDT, dec: 6, k: "USDT0", scan: XLAYER.explorer, who: XLAYER_SAFE },
-    { rpc: XLAYER.rpc, token: TAPE, dec: 8, k: "TAPE", scan: XLAYER.explorer, who: XLAYER_SAFE },
-    { rpc: XLAYER.rpc, token: BEM_X, dec: 8, k: "BEM", scan: XLAYER.explorer, who: XLAYER_SAFE },
+    { rpc: BSC.rpc, token: BSC.usdt, dec: 18, k: "USDT", scan: BSC.explorer, who: BSC_SAFE, span: 2500, step: 2500 },
+    { rpc: BSC.rpc, token: BSC.bem, dec: 8, k: "BEM", scan: BSC.explorer, who: BSC_SAFE, span: 2500, step: 2500 },
+    { rpc: XLAYER.rpc, token: TAPE, dec: 8, k: "TAPE", scan: XLAYER.explorer, who: FEE_TO, span: 2000, step: 100 },
+    { rpc: XLAYER.rpc, token: BEM_X, dec: 8, k: "BEM", scan: XLAYER.explorer, who: FEE_TO, span: 2000, step: 100 },
+    { rpc: XLAYER.rpc, token: X_USDT, dec: 6, k: "USDT0", scan: XLAYER.explorer, who: XLAYER_SAFE, span: 400, step: 100 },
   ];
   const rows: { side: "in" | "out"; k: string; v: string; href: string; block: number }[] = [];
   for (const book of books) {
     const fee = book.who.slice(2).toLowerCase().padStart(64, "0");
     try {
-      const head = await fetch(book.rpc, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }),
-      }).then((res) => res.json() as Promise<{ result?: string }>);
-      const latest = head.result ? Number(BigInt(head.result)) : 0;
+      const head = await rpc(book.rpc, "eth_blockNumber", []);
+      const latest = typeof head === "string" ? Number(BigInt(head)) : 0;
       if (!latest) continue;
-      const fromBlock = `0x${Math.max(0, latest - 3000).toString(16)}`;
-      for (const side of ["in", "out"] as const) {
-        const topics = side === "in" ? [TRANSFER, null, `0x${fee}`] : [TRANSFER, `0x${fee}`];
-        const json = await fetch(book.rpc, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            jsonrpc: "2.0",
-            id: 1,
-            method: "eth_getLogs",
-            params: [{ address: book.token, fromBlock, toBlock: "latest", topics }],
-          }),
-        }).then(
-          (res) =>
-            res.json() as Promise<{
-              result?: { transactionHash: string; data: string; blockNumber: string }[];
-            }>,
-        );
-        for (const log of json.result ?? []) {
+      const windows: { from: number; to: number }[] = [];
+      for (let to = latest; to > latest - book.span && to > 0; to -= book.step) {
+        windows.push({ from: Math.max(0, to - book.step + 1), to });
+      }
+      for (const window of windows) {
+        const json = (await rpc(book.rpc, "eth_getLogs", [
+          {
+            address: book.token,
+            fromBlock: `0x${window.from.toString(16)}`,
+            toBlock: `0x${window.to.toString(16)}`,
+            topics: [TRANSFER, null, `0x${fee}`],
+          },
+        ])) as { transactionHash: string; data: string; blockNumber: string }[] | undefined;
+        for (const log of json ?? []) {
           let amount = 0n;
           try {
             amount = BigInt(log.data);
@@ -96,7 +97,7 @@ async function recentFees(): Promise<{ side: "in" | "out"; k: string; v: string;
           }
           if (amount <= 0n) continue;
           rows.push({
-            side,
+            side: "in",
             k: book.k,
             v: trimAmount(formatUnits(amount, book.dec)),
             href: `${book.scan}/tx/${log.transactionHash}`,
@@ -158,8 +159,11 @@ export function FeeBook({ bar = false }: { bar?: boolean }) {
     if (!open) return;
     let dead = false;
     const load = async () => {
-      const [bsc, okb, usdt0, tape, bem] = await Promise.all([
+      const [bsc, poolOkb, poolTape, poolBem, safeOkb, usdt0, safeTape, safeBem] = await Promise.all([
         readBalances(BSC_SAFE).catch(() => null),
+        readOkb(FEE_TO).catch(() => null),
+        tokenBalance(XLAYER.rpc, TAPE, FEE_TO).catch(() => null),
+        tokenBalance(XLAYER.rpc, BEM_X, FEE_TO).catch(() => null),
         readOkb(XLAYER_SAFE).catch(() => null),
         tokenBalance(XLAYER.rpc, X_USDT, XLAYER_SAFE).catch(() => null),
         tokenBalance(XLAYER.rpc, TAPE, XLAYER_SAFE).catch(() => null),
@@ -168,14 +172,19 @@ export function FeeBook({ bar = false }: { bar?: boolean }) {
       if (dead) return;
       const show = (amount: bigint | null, decimals: number) =>
         amount == null ? "—" : trimAmount(formatUnits(amount, decimals));
+      const pool = zh ? "池" : "pool";
+      const safe = zh ? "多签" : "safe";
       setRows([
-        { k: "BNB", v: show(bsc?.bnb ?? null, 18) },
-        { k: "USDT", v: show(bsc?.usdt ?? null, 18) },
+        { k: `TAPE · ${pool}`, v: show(poolTape, 8) },
+        { k: `BEM · ${pool}`, v: show(poolBem, 8) },
+        { k: `OKB · ${pool}`, v: show(poolOkb, 18) },
+        { k: "BNB · BSC", v: show(bsc?.bnb ?? null, 18) },
+        { k: "USDT · BSC", v: show(bsc?.usdt ?? null, 18) },
         { k: "BEM · BSC", v: show(bsc?.bem ?? null, 8) },
-        { k: "OKB", v: show(okb, 18) },
-        { k: "USDT0", v: show(usdt0, 6) },
-        { k: "TAPE", v: show(tape, 8) },
-        { k: "BEM · X Layer", v: show(bem, 8) },
+        { k: `OKB · ${safe}`, v: show(safeOkb, 18) },
+        { k: `USDT0 · ${safe}`, v: show(usdt0, 6) },
+        { k: `TAPE · ${safe}`, v: show(safeTape, 8) },
+        { k: `BEM · ${safe}`, v: show(safeBem, 8) },
       ]);
       const moved = await recentFees().catch(() => []);
       if (!dead) setFlows(moved);
@@ -184,7 +193,7 @@ export function FeeBook({ bar = false }: { bar?: boolean }) {
     return () => {
       dead = true;
     };
-  }, [open]);
+  }, [open, zh]);
 
   return (
     <div className="relative" ref={box}>
@@ -212,11 +221,19 @@ export function FeeBook({ bar = false }: { bar?: boolean }) {
               <p className="mt-1 font-mono text-xs">0.20%</p>
               <a
                 className="mt-2 block break-all font-mono text-[11px] text-gold underline"
+                href={`${XLAYER.explorer}/address/${FEE_TO}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {zh ? "TAPE 池手续费" : "TAPE pool fee"} {FEE_TO}
+              </a>
+              <a
+                className="mt-1 block break-all font-mono text-[11px] text-gold underline"
                 href={`${BSC.explorer}/address/${BSC_SAFE}`}
                 target="_blank"
                 rel="noreferrer"
               >
-                {zh ? "BSC" : "BSC"} {BSC_SAFE}
+                {zh ? "BSC 台费" : "BSC desk fee"} {BSC_SAFE}
               </a>
               <a
                 className="mt-1 block break-all font-mono text-[11px] text-gold underline"
@@ -224,19 +241,22 @@ export function FeeBook({ bar = false }: { bar?: boolean }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                {zh ? "X Layer" : "X Layer"} {XLAYER_SAFE}
+                {zh ? "X Layer 台费" : "X Layer desk fee"} {XLAYER_SAFE}
               </a>
               <ul className="mt-3 divide-y divide-gold/30 border-y border-gold/30">
                 {(rows.length
                   ? rows
                   : [
-                      { k: "BNB", v: "…" },
-                      { k: "USDT", v: "…" },
+                      { k: "TAPE · 池", v: "…" },
+                      { k: "BEM · 池", v: "…" },
+                      { k: "OKB · 池", v: "…" },
+                      { k: "BNB · BSC", v: "…" },
+                      { k: "USDT · BSC", v: "…" },
                       { k: "BEM · BSC", v: "…" },
-                      { k: "OKB", v: "…" },
-                      { k: "USDT0", v: "…" },
-                      { k: "TAPE", v: "…" },
-                      { k: "BEM · X Layer", v: "…" },
+                      { k: "OKB · 多签", v: "…" },
+                      { k: "USDT0 · 多签", v: "…" },
+                      { k: "TAPE · 多签", v: "…" },
+                      { k: "BEM · 多签", v: "…" },
                     ]
                 ).map((row) => (
                   <li key={row.k} className="flex items-baseline justify-between gap-3 py-1.5">

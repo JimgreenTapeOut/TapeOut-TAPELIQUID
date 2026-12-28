@@ -21,7 +21,6 @@ import {
   getCandles,
   getCoinCandles,
   getTaiCandles,
-  getTapeCandles,
   getXCandles,
   type Candle,
   type CandleFrame,
@@ -41,7 +40,7 @@ import {
 } from "@/components/exchange/desk-chrome";
 import { PhoneChrome, wantedPane } from "@/components/exchange/phone-desk";
 import { CoinMark } from "@/components/exchange/coin-mark";
-import { SpotStats } from "@/components/exchange/spot-stats";
+import { SpotStats, showVol } from "@/components/exchange/spot-stats";
 import { TaiPerpGate } from "@/components/exchange/tai-perp";
 import { announceFill, readPrefs, useDeskPrefs } from "@/lib/desk-prefs";
 import { markDeskFill, perpRedState } from "@/lib/red-packet";
@@ -87,10 +86,12 @@ import {
 } from "@/lib/perp";
 import { connectXLayer, XLAYER } from "@/lib/xlayer";
 import { TAPE_BEM } from "@/lib/tape-pool";
-import { readOpenBook } from "@/lib/tape-open-candles";
+import { readOpenBook, tapeBookReady, tapePoolCandles } from "@/lib/tape-open-candles";
 import { peekSpotPrints } from "@/lib/tape-spot";
 import { modeLine, planMargin, readModes, saveModes } from "@/lib/margin-mode";
 import { readXBem, xCap } from "@/lib/okb";
+import { TAPE } from "@/lib/tape-mine";
+import { FAB } from "@/lib/fab";
 import { SideRail } from "@/components/exchange/side-rail";
 import { fundingPreview, pct } from "@/lib/risk-rules";
 import { fabUsd } from "@/lib/fab";
@@ -462,12 +463,10 @@ export function RealPerp({
   const redArm = useRef("");
   const candleCache = useRef(new Map());
   useEffect(() => {
-    if (coin === "tape" || coin === "fab") {
-      setSupply(null);
-      return;
-    }
     let dead = false;
-    (chain === "xlayer" ? xCap(TAPE_BEM) : tokenCap(BSC.bem))
+    const pull =
+      coin === "tape" ? xCap(TAPE) : coin === "fab" ? xCap(FAB) : chain === "xlayer" ? xCap(TAPE_BEM) : tokenCap(BSC.bem);
+    pull
       .then((n) => {
         if (!dead) setSupply(n || null);
       })
@@ -497,11 +496,12 @@ export function RealPerp({
           setMkt({
             px: row.price,
             chg: Number.isFinite(row.change) ? row.change : null,
-            vol: row.volume > 0 ? row.volume : 0,
+            vol: row.volume == null ? null : row.volume,
+            base: row.baseVolume == null ? null : row.baseVolume,
           });
         })
         .catch(() => void 0);
-      getTapeCandles({ data: frame })
+      tapePoolCandles(frame)
         .then((next) => {
           if (dead) return;
           if (next.length) {
@@ -876,7 +876,7 @@ export function RealPerp({
         coin === "tai"
           ? getTaiCandles({ data: { pair: "usdt", frame } })
           : coin === "tape"
-          ? getTapeCandles({ data: frame })
+          ? tapePoolCandles(frame)
           : coin === "btc" || coin === "eth" || coin === "zec" || coin === "up" || coin === "fab"
             ? getCoinCandles({ data: { coin, frame } })
             : chain === "xlayer"
@@ -1451,7 +1451,7 @@ export function RealPerp({
       : null;
   const drift = mkt && mkt.chg != null ? mkt.chg : dayChg != null ? dayChg : 0;
   const driftKnown = (mkt && mkt.chg != null) || dayChg != null;
-  const vol24 = mkt && mkt.vol > 0 ? mkt.vol : 0;
+  const vol24 = !mkt || mkt.vol == null ? null : mkt.vol;
   const pxTextN = (n) => (n >= 100 ? n.toFixed(2) : n.toFixed(4));
   const choose = (nextChain, nextCoin) => {
     setMarkets(false);
@@ -1878,23 +1878,48 @@ export function RealPerp({
                           ? ((markN > 0 ? markN : mkt.px) * supply).toLocaleString("en-US", { maximumFractionDigits: 0 })
                           : "—",
                     },
-                    {
-                      k: lang === "zh" ? "24小时成交量" : "24h volume",
-                      v:
-                        vol24 > 0
-                          ? vol24.toLocaleString("en-US", { maximumFractionDigits: 0 })
-                          : "—",
-                    },
+                    ...(coin === "tape"
+                      ? [
+                          {
+                            k: lang === "zh" ? "24h成交量" : "24h volume",
+                            v: showVol(mkt?.base ?? null, "TAPE", lang === "zh" ? "统计中" : "Counting"),
+                          },
+                          {
+                            k: lang === "zh" ? "24h成交额" : "24h turnover",
+                            v: showVol(vol24, "USDT", lang === "zh" ? "统计中" : "Counting"),
+                          },
+                        ]
+                      : [
+                          {
+                            k: lang === "zh" ? "24小时成交量" : "24h volume",
+                            v:
+                              vol24 == null
+                                ? lang === "zh"
+                                  ? "加载中"
+                                  : "…"
+                                : vol24 > 0
+                                  ? vol24.toLocaleString("en-US", { maximumFractionDigits: 0 })
+                                  : "0",
+                          },
+                        ]),
                     {
                       k: lang === "zh" ? "合约持仓量" : "Open interest",
-                      v: view?.liveDeals?.length
-                        ? view.liveDeals
-                            .reduce(
-                              (sum, deal) => sum + Number(formatUnits(deal.base, 18)) * (markN || 0),
-                              0,
-                            )
-                            .toLocaleString("en-US", { maximumFractionDigits: 0 })
-                        : "—",
+                      v: !view
+                        ? lang === "zh"
+                          ? "加载中"
+                          : "…"
+                        : view.liveDeals?.length
+                          ? view.liveDeals
+                              .reduce(
+                                (sum, deal) => sum + Number(formatUnits(deal.base, 18)) * (markN || 0),
+                                0,
+                              )
+                              .toLocaleString("en-US", { maximumFractionDigits: 0 })
+                          : view.dealOpen && view.dealBase > 0n
+                            ? (Number(formatUnits(view.dealBase, 18)) * (markN || 0)).toLocaleString("en-US", {
+                                maximumFractionDigits: 0,
+                              })
+                            : "0",
                     },
                     {
                       k: lang === "zh" ? "资金费 / 倒计时" : "Funding",
@@ -1937,9 +1962,18 @@ export function RealPerp({
                       supply && (markN > 0 || (mkt?.px ?? 0) > 0)
                         ? supply * (markN > 0 ? markN : mkt.px)
                         : null,
-                    vol: mkt ? vol24 : null,
+                    vol: vol24,
                     capUnit: "USDT",
                     volUnit: "USDT",
+                    ...(coin === "tape"
+                      ? {
+                          volName: lang === "zh" ? "24h成交额" : "24h turnover",
+                          base: mkt?.base ?? null,
+                          baseUnit: "TAPE",
+                          baseName: lang === "zh" ? "24h成交量" : "24h volume",
+                          volEmpty: lang === "zh" ? "统计中" : "Counting",
+                        }
+                      : {}),
                   }),
                 }),
               ],
@@ -1992,6 +2026,7 @@ export function RealPerp({
                       : /* @__PURE__ */ jsx("div", {
                           children: /* @__PURE__ */ jsx(Kline, {
                             bars: prices,
+                            busy: prices.length === 0 && !tapeBookReady(),
                             entry: entryN,
                             mark: markN,
                             liq: liqN,

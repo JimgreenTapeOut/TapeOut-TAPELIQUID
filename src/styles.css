@@ -737,6 +737,9 @@ html.day .gift-sheet {
     white-space: normal;
     overflow: visible;
   }
+  .phone-desk .mv-stats:has(.hl-stat:nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .phone-desk .mv-stats .hl-stat:last-child {
     align-items: flex-end;
   }
@@ -773,6 +776,11 @@ html.day .gift-sheet {
   grid-template-columns: minmax(4.6rem, 1.2fr) minmax(3rem, 0.8fr) minmax(3.2rem, 0.9fr);
   column-gap: 8px;
   font-variant-numeric: tabular-nums;
+}
+.book-mid {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
 }
 .hash-book {
   grid-template-columns: minmax(4.2rem, 1fr) minmax(2.8rem, 0.7fr) 2.6rem minmax(3rem, 0.8fr);

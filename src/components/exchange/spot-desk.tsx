@@ -1829,10 +1829,10 @@ function PoolBook({
             <span className="relative text-right text-ink/45">{bookPx(askQuote[index] ?? 0)}</span>
           </button>
         ))}
-        <p className="border-y border-gold/30 px-2 py-1 font-mono text-sm">
-          {bookPx(mid)}
+        <p className="book-mid border-y border-gold/30 px-2 py-1 font-mono text-sm">
+          <span>{bookPx(mid)}</span>
           {spread > 0 && mid > 0 ? (
-            <span className="ml-2 text-[11px] text-ink/40">
+            <span className="text-[11px] text-ink/55">
               {bookPx(spread)} · {((spread / mid) * 100).toFixed(3)}%
             </span>
           ) : null}

@@ -81,7 +81,7 @@ const zhBody: Section[] = [
  {
  h: "地址",
  ps: [
- "台费进该链多签。以前的池子和上一本永续仍进旧收费地址。活着的合约在下面的表。换下的本只平仓或只取款。",
+ "官方 TAPE 池的 0.20% 进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D，不是多签。BSC 和其他台的台费进该链多签。活着的合约在下面的表。换下的本只平仓或只取款。",
  "Circuit Punk 基金会地址是 0xb488b512b8d10cea5944ca2a1702cbd85fe84d7c。",
  ],
  },
@@ -154,7 +154,7 @@ const en: Section[] = [
  {
  h: "Addresses",
  ps: [
- "Desk fees go to that chain's multisig. Older pools and the previous perpetual still pay the old fee address. Live contracts are in the table below. A replaced book only closes or only withdraws.",
+ "The official TAPE pool's 0.20% goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D, not the multisig. Other desk fees go to that chain's multisig. Live contracts are in the table below. A replaced book only closes or only withdraws.",
  "The Circuit Punk foundation address is 0xb488b512b8d10cea5944ca2a1702cbd85fe84d7c.",
  ],
  },
@@ -166,7 +166,7 @@ const specZh = [
  ["减半", "210,000 × 600 秒，约 4 年。销毁不改变日排放"],
  ["权重", "H = b* × P × q。q 最高 4。引用其他电路则 H = 0"],
  ["分配", "已验证 99%，未验证 1%。开排第一周未验证为 0"],
- ["台费", "付出金额的 0.20%，在池子手续费之外"],
+ ["台费", "TAPE 池 0.20% 进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D。其他台另收付出金额的 0.20%，进该链多签"],
  ["现货", "工房订单簿已上线。不再接受新的 TAPE 池加仓"],
  ["加池锁定期", "已有仓：三个月、六个月、一年、两年、三年。到期才能撤。页面不再新加"],
  ["分红锁仓", "三个月、六个月、九个月、一年、两年、三年。到期才能取本金"],
@@ -190,7 +190,7 @@ const specEn = [
  ["Halving", "210,000 × 600 seconds, about four years. Burns do not change the daily amount"],
  ["Weight", "H = b* × P × q. q stops at 4. A netlist that calls another circuit has H = 0"],
  ["Split", "Verified 99%, unverified 1%. Unverified is 0 in the first week"],
- ["Desk fee", "0.20% of what is paid, on top of the pool fee"],
+ ["Desk fee", "The TAPE pool's 0.20% goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D. Other desks charge 0.20% of what is paid, on top of the pool fee, to that chain's multisig"],
  ["Spot", "The workshop book is live. New TAPE pool deposits are closed"],
  [
  "Pool lock",
@@ -221,6 +221,7 @@ const nowZh = [
  ["权重", "现在按门数。P = 1。q 不能大于 1"],
  ["总供应", "只随领取增加"],
  ["TAPE 池", "0x58eaD5b41Cfd3627791D439402dd65571c286484"],
+ ["TAPE 池手续费", FEE_TO],
  ["旧 TAPE 池", "0x96dA5acDf8Fb8d3A6Ab742871CEA6167694a8641，只取"],
  ["锁仓", TAPE_LOCK],
  ["电路锁仓", CIRCUIT_LOCK],
@@ -266,6 +267,7 @@ const nowEn = [
  ["Weight", "Gate count now. P = 1. q cannot be above 1"],
  ["Supply", "Grows only when claimed"],
  ["TAPE pool", "0x58eaD5b41Cfd3627791D439402dd65571c286484"],
+ ["TAPE pool fee", FEE_TO],
  ["Earlier TAPE pool", "0x96dA5acDf8Fb8d3A6Ab742871CEA6167694a8641, withdraw only"],
  ["Lock", TAPE_LOCK],
  ["Circuit lock", CIRCUIT_LOCK],
@@ -315,7 +317,7 @@ export function Whitepaper() {
  node?.scrollIntoView({ behavior: "smooth", block: "start" });
  };
  return (
- <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+ <div className="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
  <aside className="border-b border-gold/40 bg-paper lg:sticky lg:top-14 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">
  <p className="px-3 pt-3 text-sm font-medium sm:px-4 sm:pt-4">
  {zh ? "TAPELIQUID 说明" : "TAPELIQUID guide"}
@@ -329,9 +331,9 @@ export function Whitepaper() {
  key={section.h}
  type="button"
  onClick={() => jump(i)}
- className={`shrink-0 border-b-2 px-2 py-2 text-left text-[13px] lg:border-b-0 lg:border-l-2 lg:px-4 ${on === i ? "border-ink bg-card font-medium" : "border-transparent text-ink/60"}`}
+ className={`shrink-0 border-b-2 px-2 py-2 text-left text-[13px] lg:border-b-0 lg:border-l-2 lg:px-4 ${on === i ? "border-ink bg-card font-medium" : "border-transparent text-ink/80"}`}
  >
- <span className="mr-1 font-mono text-[11px] text-ink/40">
+ <span className="mr-1 font-mono text-[11px] text-ink/70">
  {String(i + 1).padStart(2, "0")}
  </span>
  {section.h}
@@ -379,7 +381,7 @@ export function Whitepaper() {
  >
  <span className="font-mono text-[11px] text-gold">{n}</span>
  <span className="mt-2 block text-base font-medium">{title}</span>
- <span className="mt-1 block text-xs leading-5 text-ink/60">{line}</span>
+ <span className="mt-1 block text-sm leading-6 text-ink/80">{line}</span>
  </button>
  ))}
  </div>
@@ -392,7 +394,7 @@ export function Whitepaper() {
  <tbody>
  {(zh ? specZh : specEn).map(([k, v]) => (
  <tr key={k} className="border-t border-gold/20">
- <th className="w-28 min-w-24 px-3 py-2 align-top font-normal text-ink/55 sm:w-36">
+ <th className="w-28 min-w-24 px-3 py-2 align-top font-normal text-ink/80 sm:w-40">
  {k}
  </th>
  <td className="break-words px-3 py-2">{v}</td>
@@ -409,7 +411,7 @@ export function Whitepaper() {
  <tbody>
  {(zh ? nowZh : nowEn).map(([k, v]) => (
  <tr key={k} className="border-t border-gold/20">
- <th className="w-28 min-w-24 px-3 py-2 align-top font-normal text-ink/55 sm:w-36">
+ <th className="w-28 min-w-24 px-3 py-2 align-top font-normal text-ink/80 sm:w-40">
  {k}
  </th>
  <td className="break-all px-3 py-2 font-mono text-[12px] leading-5 sm:text-sm">
@@ -446,12 +448,12 @@ export function Whitepaper() {
  </a>
  <a
  className="border border-gold/40 px-3 py-3"
- href={`${BSC.explorer}/address/${FEE_TO}`}
+ href={`${XLAYER.explorer}/address/${FEE_TO}`}
  target="_blank"
  rel="noreferrer"
  >
  <span className="block text-[11px] tracking-widest text-gold">
- {zh ? "旧合约仍进" : "Older contracts"}
+ {zh ? "TAPE 池手续费" : "TAPE pool fee"}
  </span>
  <span className="mt-1 block break-all font-mono text-xs">{FEE_TO}</span>
  </a>
@@ -481,6 +483,12 @@ export function Whitepaper() {
  <details
  key={section.h}
  id={`paper-${i}`}
+ ref={(node) => {
+ if (i === 0 && node && node.dataset.primed !== "1") {
+ node.open = true;
+ node.dataset.primed = "1";
+ }
+ }}
  className="scroll-mt-24 border-t border-gold/30 pt-3"
  >
  <summary className="cursor-pointer">

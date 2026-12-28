@@ -202,27 +202,27 @@ export function DiePanel() {
       <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full border border-gold/30" />
       <div className="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full border border-dashed border-gold/40" />
       <div className="relative">
-        <p className="text-xs tracking-widest text-gold">{c.specimen}</p>
-        <div className="mt-3 flex items-center gap-4">
-          <DieFace clock={clock} hot={hot} />
-          <div>
-            <h2 className="font-display text-3xl italic leading-none">TAPELIQUID</h2>
-            <p className="mt-2 text-xs tracking-widest text-gold">{c.match}</p>
-            <p className="mt-1 font-mono text-xs tabular-nums">
-              CLK {String(clock).padStart(6, "0")}
-            </p>
+        <div className="flex flex-col items-center text-center">
+          <p className="text-sm tracking-[0.18em] text-gold">{c.specimen}</p>
+          <h2 className="mt-2 font-display text-4xl italic leading-none">TAPELIQUID</h2>
+          <p className="mt-3 max-w-md text-base leading-relaxed text-ink">{c.match}</p>
+          <p className="mt-1 font-mono text-sm tabular-nums text-ink/80">
+            CLK {String(clock).padStart(6, "0")}
+          </p>
+          <div className="mt-4">
+            <DieFace clock={clock} hot={hot} />
           </div>
         </div>
 
-        <div className="mt-5 border border-gold/40 p-3">
-          <p className="text-xs tracking-widest text-gold">{c.probe}</p>
-          <p className="mt-1 text-sm leading-relaxed">{c.probeHint}</p>
+        <div className="mt-5 border border-gold/40 p-3 text-left">
+          <p className="text-sm tracking-widest text-gold">{c.probe}</p>
+          <p className="mt-1 text-base leading-relaxed text-ink">{c.probeHint}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Pad on={bid} label={c.bidPad} onClick={() => setBid((v) => !v)} />
             <Pad on={ask} label={c.askPad} onClick={() => setAsk((v) => !v)} />
             <Lamp on={lamp} label={c.lamp} />
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-ink/70">{c.netlistBody}</p>
+          <p className="mt-3 text-sm leading-relaxed text-ink/80">{c.netlistBody}</p>
         </div>
 
         <div className="mt-4">
@@ -241,25 +241,31 @@ export function DiePanel() {
               <li>{c.req2}</li>
               <li>{c.req3}</li>
             </ul>
-            <p className="text-ink/70">{c.demo}</p>
-            <p className="flex gap-4">
+            <p className="text-sm text-ink/80">{c.demo}</p>
+            <div className="grid gap-2 sm:grid-cols-2">
               <a
-                className="underline decoration-gold underline-offset-4"
+                className="flex min-h-11 items-center gap-2 border border-gold/50 bg-card px-3 py-2 text-sm text-ink"
                 href="https://ignix.bot/x_campaign"
                 target="_blank"
                 rel="noreferrer"
               >
+                <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
                 {c.linkHack}
               </a>
               <a
-                className="underline decoration-gold underline-offset-4"
+                className="flex min-h-11 items-center gap-2 border border-gold/50 bg-card px-3 py-2 text-sm text-ink"
                 href={processorUrl()}
                 target="_blank"
                 rel="noreferrer"
               >
+                <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+                  <path d="M8 4h8v4H8zM6 10h12v10H6z" />
+                </svg>
                 {c.linkTape}
               </a>
-            </p>
+            </div>
           </div>
         </details>
       </div>

@@ -6,35 +6,52 @@ function compact(n: number): string {
   return n.toLocaleString("en-US", { maximumFractionDigits: n >= 1 ? 2 : 4 });
 }
 
-function show(n: number | null, unit: string): string {
-  if (n == null || !Number.isFinite(n)) return "—";
+export function showVol(n: number | null, unit: string, empty = "—"): string {
+  if (n == null || !Number.isFinite(n)) return empty;
   if (n === 0) return `0 ${unit}`;
   return `${compact(n)} ${unit}`;
 }
 
-/** Market cap and traded volume, same two figures on every spot desk. */
+/** Market cap and traded volume. Default label stays 成交量 for desks that are not a finished 24h tape. */
 export function SpotStats({
   zh,
   cap,
   vol,
   capUnit,
   volUnit,
+  volName,
+  base,
+  baseUnit,
+  baseName,
+  volEmpty,
 }: {
   zh: boolean;
   cap: number | null;
   vol: number | null;
   capUnit: string;
   volUnit: string;
+  volName?: string;
+  base?: number | null;
+  baseUnit?: string;
+  baseName?: string;
+  volEmpty?: string;
 }) {
+  const empty = volEmpty ?? "—";
   return (
     <div className="hl-stats mv-stats">
       <p className="hl-stat">
         <span>{zh ? "市值" : "Market cap"}</span>
-        <b>{show(cap, capUnit)}</b>
+        <b>{showVol(cap, capUnit)}</b>
       </p>
+      {baseUnit != null ? (
+        <p className="hl-stat">
+          <span>{baseName ?? (zh ? "成交量" : "Volume")}</span>
+          <b>{showVol(base ?? null, baseUnit, empty)}</b>
+        </p>
+      ) : null}
       <p className="hl-stat">
-        <span>{zh ? "成交量" : "Volume"}</span>
-        <b>{show(vol, volUnit)}</b>
+        <span>{volName ?? (zh ? "成交量" : "Volume")}</span>
+        <b>{showVol(vol, volUnit, empty)}</b>
       </p>
     </div>
   );
