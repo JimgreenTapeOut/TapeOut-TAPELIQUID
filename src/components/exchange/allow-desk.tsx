@@ -16,6 +16,8 @@ import {
 } from "@/lib/perp";
 import { OPEN_POOL } from "@/lib/tape-open-swap";
 import { TAPE_TOKEN } from "@/lib/tape-pool";
+import { TAPE_ADAPTER } from "@/lib/tape-bridge";
+import { BSC_POOL_META, BSC_TAPE_POOLS } from "@/lib/bsc-tape-pools";
 import { UP_POOL } from "@/lib/up-official";
 import { TAI_POOL } from "@/lib/tai-official";
 import { TAI_BOOK } from "@/lib/tai-ship";
@@ -71,6 +73,13 @@ const ROWS: Row[] = [
   { id: "bsc-bem-fee", chain: 56, what: "台费", token: BSC.bem, symbol: "BEM", spender: FEE_ONCE[56], who: "台费" },
   { id: "bsc-up-fee", chain: 56, what: "台费", token: BSC.up, symbol: "UP", spender: FEE_ONCE[56], who: "台费" },
   { id: "bsc-tai-fee", chain: 56, what: "台费", token: BSC.tai, symbol: "TAI", spender: FEE_ONCE[56], who: "台费" },
+  { id: "bsc-tape-lp", chain: 56, what: "质押", token: BSC_POOL_META[0].token1, symbol: "TAPE", spender: BSC_TAPE_POOLS, who: "TAPE 池" },
+  { id: "bsc-dagou-lp", chain: 56, what: "质押", token: BSC_POOL_META[1].token0, symbol: "DAGOU", spender: BSC_TAPE_POOLS, who: "TAPE 池" },
+  { id: "bsc-tai-lp", chain: 56, what: "质押", token: BSC_POOL_META[2].token0, symbol: "TAI", spender: BSC_TAPE_POOLS, who: "TAPE 池" },
+  { id: "bsc-up-lp", chain: 56, what: "质押", token: BSC_POOL_META[3].token0, symbol: "UP", spender: BSC_TAPE_POOLS, who: "TAPE 池" },
+  { id: "bsc-bem-lp", chain: 56, what: "质押", token: BSC_POOL_META[4].token0, symbol: "BEM", spender: BSC_TAPE_POOLS, who: "TAPE 池" },
+  { id: "bsc-cbtc-lp", chain: 56, what: "质押", token: BSC_POOL_META[5].token0, symbol: "CBTC", spender: BSC_TAPE_POOLS, who: "TAPE 池" },
+  { id: "bsc-fai-lp", chain: 56, what: "质押", token: BSC_POOL_META[6].token0, symbol: "FAI", spender: BSC_TAPE_POOLS, who: "TAPE 池" },
   { id: "bsc-bem-perp", chain: 56, what: "合约", token: BSC.usdt, symbol: "USDT", spender: BSC_REBATE, who: "BEM 合约" },
   { id: "bsc-btc-perp", chain: 56, what: "合约", token: BSC.usdt, symbol: "USDT", spender: BTC_COIN_BOOK, who: "BTC 合约" },
   { id: "bsc-eth-perp", chain: 56, what: "合约", token: BSC.usdt, symbol: "USDT", spender: ETH_COIN_BOOK, who: "ETH 合约" },
@@ -81,6 +90,7 @@ const ROWS: Row[] = [
   { id: "x-bem-v3", chain: 196, what: "现货", token: FAB_BEM, symbol: "BEM", spender: X_V3, who: "BEM/OKB" },
   { id: "x-okb-bem", chain: 196, what: "现货", token: OKB.wokb, symbol: "OKB", spender: X_V3, who: "BEM/OKB" },
   { id: "x-tape-pool", chain: 196, what: "现货", token: TAPE_TOKEN, symbol: "TAPE", spender: OPEN_POOL, who: "TAPE 池" },
+  { id: "x-tape-bridge", chain: 196, what: "跨链", token: TAPE_TOKEN, symbol: "TAPE", spender: TAPE_ADAPTER, who: "TAPE 桥" },
   { id: "x-bem-pool", chain: 196, what: "现货", token: FAB_BEM, symbol: "BEM", spender: OPEN_POOL, who: "TAPE 池" },
   { id: "x-bem-permit", chain: 196, what: "现货", token: FAB_BEM, symbol: "BEM", spender: PERMIT2, who: "Permit2" },
   { id: "x-fab-permit", chain: 196, what: "现货", token: FAB, symbol: "FAB", spender: PERMIT2, who: "Permit2" },

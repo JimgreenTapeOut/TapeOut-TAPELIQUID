@@ -14,6 +14,7 @@ import { BSC, BNB_GAS_RESERVE, connectBsc } from "@/lib/bsc";
 import { FAB } from "@/lib/fab";
 import { OKB } from "@/lib/okb";
 import { TAPE_BEM, TAPE_TOKEN } from "@/lib/tape-pool";
+import { TAPE_BSC } from "@/lib/tape-bridge";
 import { currentAccount, getProvider, onAccount } from "@/lib/wallet";
 import { connectXLayer, XLAYER } from "@/lib/xlayer";
 
@@ -24,7 +25,7 @@ const erc20 = parseAbi([
 const xClient = createPublicClient({ transport: http(XLAYER.rpc, { timeout: 12_000 }) });
 const bscClient = createPublicClient({ transport: http(BSC.rpc, { timeout: 12_000 }) });
 
-type AssetId = "TAPE" | "FAB" | "XBEM" | "BBEM" | "UP" | "TAI" | "OKB" | "BNB";
+type AssetId = "TAPE" | "BTAPE" | "FAB" | "XBEM" | "BBEM" | "UP" | "TAI" | "OKB" | "BNB";
 
 const ASSETS: {
   id: AssetId;
@@ -47,6 +48,17 @@ const ASSETS: {
     decimals: 8,
     token: TAPE_TOKEN,
     explorer: XLAYER.explorer,
+  },
+  {
+    id: "BTAPE",
+    name: "TAPE",
+    chain: "bsc",
+    chainName: "BSC",
+    chainId: BSC.chainId,
+    hex: BSC.hex,
+    decimals: 8,
+    token: TAPE_BSC,
+    explorer: BSC.explorer,
   },
   {
     id: "FAB",
@@ -153,7 +165,7 @@ function parseBill(raw: string): Bill | { error: string } {
     return { error: "这不是本站的收款码。可以贴地址，或贴 TAPELIQUID 开头的那一行。" };
   if (parts[1] !== "1") return { error: "这张码的版本本页还不认识。" };
   const asset = ASSETS.find((row) => row.id === parts[3] && String(row.chainId) === parts[2]);
-  if (!asset) return { error: "码里的币或链对不上。TAPE、FAB、BEM、UP、TAI、OKB、BNB 不能混链。" };
+  if (!asset) return { error: "码里的币或链对不上。两条链的 TAPE、BEM 不能混，FAB、UP、TAI、OKB、BNB 也不能混链。" };
   if (!/^0x[a-fA-F0-9]{40}$/.test(parts[4] ?? "")) return { error: "码里的收款地址不对。" };
   const amount = (parts[5] ?? "").trim();
   if (amount && !/^\d+(\.\d+)?$/.test(amount)) return { error: "码里的数量不是数字。" };
@@ -233,6 +245,12 @@ export function PayDesk({ zh, account }: { zh: boolean; account: string | null }
           args: [who as Hex],
         }),
         bscClient.readContract({
+          address: TAPE_BSC,
+          abi: erc20,
+          functionName: "balanceOf",
+          args: [who as Hex],
+        }),
+        bscClient.readContract({
           address: BSC.bem,
           abi: erc20,
           functionName: "balanceOf",
@@ -253,8 +271,8 @@ export function PayDesk({ zh, account }: { zh: boolean; account: string | null }
         xClient.getBalance({ address: who as Hex }),
         bscClient.getBalance({ address: who as Hex }),
       ])
-        .then(([tape, fab, xbem, bbem, up, tai, okb, bnb]) => {
-          if (!dead) setBalances({ TAPE: tape, FAB: fab, XBEM: xbem, BBEM: bbem, UP: up, TAI: tai, OKB: okb, BNB: bnb });
+        .then(([tape, fab, xbem, btape, bbem, up, tai, okb, bnb]) => {
+          if (!dead) setBalances({ TAPE: tape, BTAPE: btape, FAB: fab, XBEM: xbem, BBEM: bbem, UP: up, TAI: tai, OKB: okb, BNB: bnb });
         })
         .catch(() => undefined);
     };
@@ -527,8 +545,8 @@ export function PayDesk({ zh, account }: { zh: boolean; account: string | null }
       <div className="border-b border-gold/40 px-3 pb-3">
         <p className="text-xs leading-5 text-ink/55">
           {zh
-            ? "TAPE、FAB、BEM、UP、TAI、OKB、BNB。FAB 在 X Layer。UP 和 TAI 在 BSC。两条链的 BEM 不是同一份。OKB 和 BNB 是各自链上的原生币，不能混。"
-            : "TAPE, FAB, BEM, UP, TAI, OKB and BNB. FAB is on X Layer. UP and TAI are on BSC. The two BEM tokens are different. OKB and BNB are the native coins of their own chains."}
+            ? "TAPE、FAB、BEM、UP、TAI、OKB、BNB。两条链的 TAPE 和 BEM 都不是同一份。FAB 在 X Layer。UP 和 TAI 在 BSC。OKB 和 BNB 是各自链上的原生币，不能混。"
+            : "TAPE, FAB, BEM, UP, TAI, OKB and BNB. TAPE and BEM each exist on both chains and are not the same coin. FAB is on X Layer. UP and TAI are on BSC. OKB and BNB are the native coins of their own chains."}
         </p>
       </div>
       <div className="grid grid-cols-2 border-b border-gold text-sm">

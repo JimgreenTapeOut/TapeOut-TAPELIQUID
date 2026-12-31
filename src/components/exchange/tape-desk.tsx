@@ -11,6 +11,7 @@ import { tradeStepText } from "@/lib/trade-step";
 import { deskParts } from "@/lib/invite-cut";
 import { bemPrice, BSC } from "@/lib/bsc";
 import { TAPE_BEM } from "@/lib/tape-pool";
+import { TapeBridgePanel } from "@/components/exchange/tape-bridge-panel";
 import { readOpenBook } from "@/lib/tape-open-candles";
 import {
   deployDesk,
@@ -1431,6 +1432,7 @@ export function TapeDesk({ account, zh }: { account: string | null; zh: boolean 
             zh={zh}
             xBem={stake ? stake.bemBal : row ? row.bemBal : null}
           />
+          <TapeBridgePanel account={account} zh={zh} />
         </article>
       </div>
       <p className="text-xs leading-5 text-ink/55">

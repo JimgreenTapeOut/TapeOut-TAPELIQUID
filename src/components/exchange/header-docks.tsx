@@ -16,6 +16,7 @@ import {
 } from "@/lib/perp";
 import { currentAccount, onAccount } from "@/lib/wallet";
 import { OfficialBridge } from "@/components/exchange/tape-desk";
+import { TapeBridgePanel } from "@/components/exchange/tape-bridge-panel";
 
 function inviteHref(code: string): string {
   if (typeof window === "undefined") return `#ref=${encodeURIComponent(code)}`;
@@ -352,6 +353,7 @@ export function BridgeDock() {
               className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+3.5rem)] z-[80] max-h-[min(32rem,calc(100dvh-5rem))] overflow-y-auto border border-gold bg-paper p-3 text-sm shadow-plate sm:inset-x-auto sm:left-3 sm:w-[24rem]"
             >
               <OfficialBridge account={account} zh={zh} xBem={xBem} startOpen />
+              <TapeBridgePanel account={account} zh={zh} />
             </div>,
             document.body,
           )

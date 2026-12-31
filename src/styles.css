@@ -158,6 +158,79 @@ html.day .stake-circuit {
   border-color: color-mix(in srgb, #c4b6d4 48%, var(--color-gold));
   background-image: linear-gradient(100deg, color-mix(in srgb, #c4b6d4 9%, transparent), transparent 44%);
 }
+.stake-xl,
+.stake-bsc {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-plate);
+}
+.stake-xl {
+  border-color: color-mix(in srgb, #c96b86 58%, var(--color-gold));
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, #c96b86 18%, transparent), transparent 16%),
+    linear-gradient(180deg, color-mix(in srgb, #c96b86 8%, transparent), transparent 46%);
+}
+.stake-bsc {
+  border-color: color-mix(in srgb, #e0b15a 64%, var(--color-gold));
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, #e0b15a 20%, transparent), transparent 16%),
+    linear-gradient(180deg, color-mix(in srgb, #e0b15a 9%, transparent), transparent 48%);
+}
+.stake-mark {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+}
+.stake-xl .stake-mark {
+  color: #f6c9d6;
+  background: color-mix(in srgb, #c96b86 24%, transparent);
+}
+.stake-bsc .stake-mark {
+  color: #f6e2b8;
+  background: color-mix(in srgb, #e0b15a 24%, transparent);
+}
+.stake-xl .bg-ink {
+  background-color: #a84d68 !important;
+  color: #fff7f9 !important;
+}
+.stake-bsc .bg-ink {
+  background-color: #c9963a !important;
+  color: #1c1408 !important;
+}
+.stake-xl [class*="border-gold"] {
+  border-color: color-mix(in srgb, #c96b86 46%, var(--color-gold));
+}
+.stake-bsc [class*="border-gold"] {
+  border-color: color-mix(in srgb, #e0b15a 55%, var(--color-gold));
+}
+html.day .stake-xl {
+  border-color: color-mix(in srgb, #a84d68 46%, var(--color-gold));
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, #a84d68 12%, transparent), transparent 16%),
+    linear-gradient(180deg, color-mix(in srgb, #a84d68 6%, white), transparent 48%);
+}
+html.day .stake-bsc {
+  border-color: color-mix(in srgb, #b8862f 50%, var(--color-gold));
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, #b8862f 14%, transparent), transparent 16%),
+    linear-gradient(180deg, color-mix(in srgb, #b8862f 7%, white), transparent 48%);
+}
+html.day .stake-xl .stake-mark {
+  color: #8d3048;
+  background: #f8e4ea;
+}
+html.day .stake-bsc .stake-mark {
+  color: #7a5410;
+  background: #f8edd4;
+}
+html.day .stake-bsc .bg-ink {
+  background-color: #9a7024 !important;
+  color: #fffaf0 !important;
+}
 .bg-card {
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.045), transparent 46%);
 }

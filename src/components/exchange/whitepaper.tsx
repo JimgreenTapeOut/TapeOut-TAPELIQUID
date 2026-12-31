@@ -10,6 +10,8 @@ import { TAPE, TAPE_MINE } from "@/lib/tape-mine";
 import { TAPE_SPOT } from "@/lib/tape-spot";
 import { TAPE_TERM } from "@/lib/tape-term";
 import { DEPLOYED, XLAYER } from "@/lib/xlayer";
+import { BSC_TAPE_POOLS } from "@/lib/bsc-tape-pools";
+import { TAPE_ADAPTER, TAPE_BSC } from "@/lib/tape-bridge";
 import { useExchange } from "@/lib/exchange-store";
 
 type Section = { h: string; ps: string[] };
@@ -18,7 +20,7 @@ const zhBody: Section[] = [
  {
  h: "产品",
  ps: [
- "现货和永续在交易台。铸造和流片在工房。TAPE 是唯一平台币，只在 X Layer。BEM 属于 TapeOut。",
+ "现货和永续在交易台。铸造和流片在工房。TAPE 在 X Layer 发行。BSC 上的 TAPE 只对应已锁定的 X Layer TAPE，不另增供应。BEM 属于 TapeOut。",
  "练习记录只在这台浏览器里。没有对应合约的事，页面不提供按钮。",
  ],
  },
@@ -40,7 +42,9 @@ const zhBody: Section[] = [
  "池子深度按当时报价逐档计算，每 15 秒重读，不是挂单。TAPE 用该池当时的库存，按恒定乘积算出最多 12 档，也不是挂单。",
  "UP 只在 BSC，走 tapeup.io 官方池 0xDf40529fa3E797c992272e27B811E59E5f1827Ae。这个池是代理，实现由 tapeup.io 更换。",
  "TAI 现货走内盘池 0x0B68BF3a5af7538F0013F79a3fe0427D3e231B08，代币是 0x60A764cc6d9242f272C5605BCF036Fc6A3F2EFbe。买入 50% 马上到账，50% 按 14 天释放，不会过期。卖出不受这条例限制。页面只授这一笔要用的数量给这个池。红包任务里的买入，立刻到账的一半进做任务的钱包，未释放的一半留在红包合约上。",
- "官方 TAPE 池 0x58eaD5b41Cfd3627791D439402dd65571c286484：编号 0 付出 BEM，编号 1 付出 OKB，没有 USDT0。换成 USDT0 要先拿到 OKB 再换。兑换前对不上收到的币就不上链。手续费进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D，不是多签。源码不在本仓库。旧池 0x96dA5acDf8Fb8d3A6Ab742871CEA6167694a8641 不再新加，到期才能取。",
+ "官方 TAPE 池 0x58eaD5b41Cfd3627791D439402dd65571c286484：编号 0 付出 BEM，编号 1 付出 OKB，没有 USDT0。换成 USDT0 要先拿到 OKB 再换。兑换前对不上收到的币就不上链。手续费进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D，不是多签。",
+ `X Layer 桥 ${TAPE_ADAPTER} 锁定已有 TAPE。BSC TAPE ${TAPE_BSC} 只在收到这笔锁定后铸造，8 位小数。没有公开增发。两边所有者是该链多签。`,
+ `BSC 质押池 ${BSC_TAPE_POOLS}。七个池：BNB/TAPE、DAGOU/TAPE、TAI/TAPE、UP/TAPE、BEM/TAPE、CBTC/TAPE、FAI/TAPE。首笔确定比例，其后按储备比例加入。期限 90、180、365、730 天，到期前不能取出。兑换费 0.20% 留在池内，按份额分配。年化按前一个完整日的手续费计算，不是承诺。合约没有管理员。仓位只能由本人到期后取出。`,
  "工房订单簿按张卖电路，卖方实收 99.8%。日产能价是估算，没开工不是到账。电路转给别人之后，新主人要在挖矿页重新开工，可以单张或全选。合约没有批量开工，每张签一次。开工时，转出前还没领的 TAPE 打给上一任。",
  ],
  },
@@ -58,8 +62,8 @@ const zhBody: Section[] = [
  h: "借贷和期贷",
  ps: [
  "借贷最多借到抵押的 50%，新借至少 10 美元。欠款超过抵押的 75% 可以代还，并多拿约 5%。利息的 10% 记成多签的存款份额。X Layer 的 TAPE 和 BEM 在价格没跟上时不能存、取、借。页面先记一次价，没跟上就等约 30 秒再记。",
- "X Layer 期贷是 0xdecd48dae74c03d59c24dc3644b4765e509ac8cb。第一次记账记下现货，至少隔 1 分钟再记一次，两次相差不超过 2% 才能新借。BEM、TAPE、FAB 要等 OKB 先记好。旧账 0x0b545E7589A46c9BA6e922C183C681b6EEaeeB9f 只领取已存的 BEM。BSC 仍是 0x0e8C5Dc56BeB4b0D1209d9F5CbEc91BBa95764A4，每 10 分钟最多动 0.5%。",
- "旧池只留取出、解锁和还款。直接转进合约的取不回。",
+ "X Layer 期贷是 0xdecd48dae74c03d59c24dc3644b4765e509ac8cb。第一次记账记下现货，至少隔 1 分钟再记一次，两次相差不超过 2% 才能新借。BEM、TAPE、FAB 要等 OKB 先记好。BSC 是 0x0e8C5Dc56BeB4b0D1209d9F5CbEc91BBa95764A4，每 10 分钟最多动 0.5%。",
+ "直接转进合约的取不回。",
  ],
  },
  {
@@ -81,7 +85,7 @@ const zhBody: Section[] = [
  {
  h: "地址",
  ps: [
- "官方 TAPE 池的 0.20% 进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D，不是多签。BSC 和其他台的台费进该链多签。活着的合约在下面的表。换下的本只平仓或只取款。",
+ "X Layer 官方 TAPE 池的 0.20% 进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D，不是多签。BSC 质押池的 0.20% 留在该池。其他台费进该链多签。活着的合约在下面的表。",
  "Circuit Punk 基金会地址是 0xb488b512b8d10cea5944ca2a1702cbd85fe84d7c。",
  ],
  },
@@ -91,7 +95,7 @@ const en: Section[] = [
  {
  h: "Product",
  ps: [
- "Spot and perpetuals are on the desk. Minting and tape-out are in the workshop. TAPE is the only platform coin, and only on X Layer. BEM belongs to TapeOut.",
+ "Spot and perpetuals are on the desk. Minting and tape-out are in the workshop. TAPE is issued on X Layer. BSC TAPE is minted only against TAPE locked there. It is not a second supply. BEM belongs to TapeOut.",
  "A practice book stays in this browser. If there is no contract, the page has no button.",
  ],
  },
@@ -113,7 +117,9 @@ const en: Section[] = [
  "Pool depth is that pool's own quote at each size, reread every 15 seconds. It is not a resting order. TAPE depth walks that pool's reserves with constant product, at most 12 levels. That is not a resting order either.",
  "UP spot is only on BSC, through the tapeup.io pool 0xDf40529fa3E797c992272e27B811E59E5f1827Ae. That pool is a proxy. tapeup.io can change the implementation.",
  "TAI spot uses the inner pool 0x0B68BF3a5af7538F0013F79a3fe0427D3e231B08. The token is 0x60A764cc6d9242f272C5605BCF036Fc6A3F2EFbe. A buy fills 50% now and vests 50% over 14 days. It does not expire. A sell is not on that schedule. The page approves only the amount of that trade to this pool. A red-packet buy pays the instant half to the trader. The vesting half stays on the packet.",
- "Official TAPE pool 0x58eaD5b41Cfd3627791D439402dd65571c286484: index 0 pays BEM, index 1 pays OKB. It does not pay USDT0. A sale into USDT0 takes OKB first, then converts it. The page does not send a swap whose received asset does not match. The fee goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D, not the multisig. Its source is not in this repository. The earlier pool 0x96dA5acDf8Fb8d3A6Ab742871CEA6167694a8641 takes no new deposit.",
+ "Official TAPE pool 0x58eaD5b41Cfd3627791D439402dd65571c286484: index 0 pays BEM, index 1 pays OKB. It does not pay USDT0. A sale into USDT0 takes OKB first, then converts it. The page does not send a swap whose received asset does not match. The fee goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D, not the multisig.",
+ `The X Layer bridge ${TAPE_ADAPTER} locks existing TAPE. BSC TAPE ${TAPE_BSC} mints only after that lock, at 8 decimals. There is no public mint. Each side is owned by that chain's multisig.`,
+ `BSC pools ${BSC_TAPE_POOLS}: BNB/TAPE, DAGOU/TAPE, TAI/TAPE, UP/TAPE, BEM/TAPE, CBTC/TAPE, FAI/TAPE. The first deposit sets the ratio. Later deposits match reserves. Locks are 90, 180, 365 and 730 days. Nothing leaves early. The 0.20% swap fee stays in the pool and is shared by shares. APR uses the previous full day and is not a promise. No administrator. Only the owner can withdraw, and only after the lock.`,
  "The workshop book sells a circuit whole. The seller receives 99.8%. A day-price is an estimate, not a receipt. After a circuit is transferred, the new owner starts it again on the mining page, one at a time or all selected. The contract has no batch start, so each one is signed. TAPE not yet claimed goes to the previous owner when it starts.",
  ],
  },
@@ -131,8 +137,8 @@ const en: Section[] = [
  h: "Lending and term loans",
  ps: [
  "A loan stops at 50% of collateral. A new borrow is at least 10 dollars. Above 75%, someone may repay and take about 5% extra collateral. Ten percent of interest is credited to that chain's multisig. On X Layer, TAPE and BEM cannot be supplied, withdrawn or borrowed while the price has not caught up. The page posts one sample first. If it is still stale, wait about 30 seconds and post again.",
- "The X Layer term book is 0xdecd48dae74c03d59c24dc3644b4765e509ac8cb. The first post records the spot. A second post at least one minute later, within 2%, opens a new loan. BEM, TAPE and FAB wait until OKB is posted. The old book 0x0b545E7589A46c9BA6e922C183C681b6EEaeeB9f only pays out BEM already deposited. BSC stays 0x0e8C5Dc56BeB4b0D1209d9F5CbEc91BBa95764A4 and moves at most 0.5% every 10 minutes.",
- "An old pool only withdraws, unlocks and repays. A raw transfer is lost.",
+ "The X Layer term book is 0xdecd48dae74c03d59c24dc3644b4765e509ac8cb. The first post records the spot. A second post at least one minute later, within 2%, opens a new loan. BEM, TAPE and FAB wait until OKB is posted. BSC is 0x0e8C5Dc56BeB4b0D1209d9F5CbEc91BBa95764A4 and moves at most 0.5% every 10 minutes.",
+ "A raw transfer is lost.",
  ],
  },
  {
@@ -154,7 +160,7 @@ const en: Section[] = [
  {
  h: "Addresses",
  ps: [
- "The official TAPE pool's 0.20% goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D, not the multisig. Other desk fees go to that chain's multisig. Live contracts are in the table below. A replaced book only closes or only withdraws.",
+ "The X Layer TAPE pool's 0.20% goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D, not the multisig. The BSC pools keep their 0.20% inside the pool. Other desk fees go to that chain's multisig. Live contracts are in the table below.",
  "The Circuit Punk foundation address is 0xb488b512b8d10cea5944ca2a1702cbd85fe84d7c.",
  ],
  },
@@ -166,9 +172,9 @@ const specZh = [
  ["减半", "210,000 × 600 秒，约 4 年。销毁不改变日排放"],
  ["权重", "H = b* × P × q。q 最高 4。引用其他电路则 H = 0"],
  ["分配", "已验证 99%，未验证 1%。开排第一周未验证为 0"],
- ["台费", "TAPE 池 0.20% 进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D。其他台另收付出金额的 0.20%，进该链多签"],
- ["现货", "工房订单簿已上线。不再接受新的 TAPE 池加仓"],
- ["加池锁定期", "已有仓：三个月、六个月、一年、两年、三年。到期才能撤。页面不再新加"],
+ ["台费", "X Layer 官方 TAPE 池 0.20% 进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D。BSC 质押池 0.20% 留在池内。其他台另收付出金额的 0.20%，进该链多签"],
+ ["现货", "工房订单簿已上线。X Layer 官方池可加 BEM/TAPE 与 OKB/TAPE。BSC 另有七个 TAPE 池"],
+ ["加池锁定期", "X Layer 官方池：三个月、六个月、一年、两年。BSC：90、180、365、730 天。到期才能取"],
  ["分红锁仓", "三个月、六个月、九个月、一年、两年、三年。到期才能取本金"],
  ["晶圆与电路锁仓", "半年、一年、三年、四年、五年。同页可锁 X Layer TAPE 和 BEM，三个月到三年，到期取本金。锁 TAPE 领 BEM，锁 BEM 领 TAPE。奖励同页充入，没有最低额，按 365 天、按锁仓占比分。已记给本人的只有本人能领。未分出的只有充值地址能退"],
  ["一张流片", "18,000 NAND，或 30,000 LATCH。更大写不进链"],
@@ -190,11 +196,11 @@ const specEn = [
  ["Halving", "210,000 × 600 seconds, about four years. Burns do not change the daily amount"],
  ["Weight", "H = b* × P × q. q stops at 4. A netlist that calls another circuit has H = 0"],
  ["Split", "Verified 99%, unverified 1%. Unverified is 0 in the first week"],
- ["Desk fee", "The TAPE pool's 0.20% goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D. Other desks charge 0.20% of what is paid, on top of the pool fee, to that chain's multisig"],
- ["Spot", "The workshop book is live. New TAPE pool deposits are closed"],
+ ["Desk fee", "The X Layer TAPE pool's 0.20% goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D. The BSC pools keep 0.20% inside the pool. Other desks charge 0.20% of what is paid, to that chain's multisig"],
+ ["Spot", "The workshop book is live. The X Layer official pool still takes BEM/TAPE and OKB/TAPE. BSC has seven TAPE pools"],
  [
  "Pool lock",
- "Existing positions: 3 months, 6 months, 1 year, 2 years, 3 years. Withdraw only at expiry. No new deposits",
+ "X Layer official pool: 3 months, 6 months, 1 year, 2 years. BSC: 90, 180, 365, 730 days. Withdraw only at expiry",
  ],
  [
  "Dividend lock",
@@ -222,10 +228,12 @@ const nowZh = [
  ["总供应", "只随领取增加"],
  ["TAPE 池", "0x58eaD5b41Cfd3627791D439402dd65571c286484"],
  ["TAPE 池手续费", FEE_TO],
- ["旧 TAPE 池", "0x96dA5acDf8Fb8d3A6Ab742871CEA6167694a8641，只取"],
+ ["X Layer TAPE 桥", TAPE_ADAPTER],
+ ["BSC TAPE", TAPE_BSC],
+ ["BSC TAPE 池", BSC_TAPE_POOLS],
  ["锁仓", TAPE_LOCK],
  ["电路锁仓", CIRCUIT_LOCK],
- ["期限质押", `${TAPE_TERM}。0x957a7CC82D42C31E79Ee4C668898AA30EC259c0A 只取`],
+ ["期限质押", TAPE_TERM],
  ["工房现货", TAPE_SPOT],
  ["0.1 回购", TAPE_DESK],
  ["电路", DEPLOYED.circuits],
@@ -251,7 +259,7 @@ const nowZh = [
  ["X Layer 借贷 TAPE", "0xd37B08cA41B86F020b63b98126A5Bdd2e92d7Db9"],
  ["X Layer 借贷 BEM", "0x31022B88215D1731C70f3b6eb96bc21764dE83e3"],
  ["BSC 期贷", "0x0e8C5Dc56BeB4b0D1209d9F5CbEc91BBa95764A4"],
- ["X Layer 期贷", "0xdecd48dae74c03d59c24dc3644b4765e509ac8cb，旧账 0x0b545E7589A46c9BA6e922C183C681b6EEaeeB9f 只领取"],
+ ["X Layer 期贷", "0xdecd48dae74c03d59c24dc3644b4765e509ac8cb"],
  ["BSC 返佣", LOCKED_REBATE.bsc],
  ["X Layer 返佣", LOCKED_REBATE.xlayer],
  ["红包章", RED_STAMP],
@@ -268,10 +276,12 @@ const nowEn = [
  ["Supply", "Grows only when claimed"],
  ["TAPE pool", "0x58eaD5b41Cfd3627791D439402dd65571c286484"],
  ["TAPE pool fee", FEE_TO],
- ["Earlier TAPE pool", "0x96dA5acDf8Fb8d3A6Ab742871CEA6167694a8641, withdraw only"],
+ ["X Layer TAPE bridge", TAPE_ADAPTER],
+ ["BSC TAPE", TAPE_BSC],
+ ["BSC TAPE pools", BSC_TAPE_POOLS],
  ["Lock", TAPE_LOCK],
  ["Circuit lock", CIRCUIT_LOCK],
- ["Timed stake", `${TAPE_TERM}. 0x957a7CC82D42C31E79Ee4C668898AA30EC259c0A withdraws only`],
+ ["Timed stake", TAPE_TERM],
  ["Workshop spot", TAPE_SPOT],
  ["0.1 buyback", TAPE_DESK],
  ["Circuits", DEPLOYED.circuits],
@@ -297,7 +307,7 @@ const nowEn = [
  ["X Layer lend TAPE", "0xd37B08cA41B86F020b63b98126A5Bdd2e92d7Db9"],
  ["X Layer lend BEM", "0x31022B88215D1731C70f3b6eb96bc21764dE83e3"],
  ["BSC term book", "0x0e8C5Dc56BeB4b0D1209d9F5CbEc91BBa95764A4"],
- ["X Layer term book", "0xdecd48dae74c03d59c24dc3644b4765e509ac8cb. Old book 0x0b545E7589A46c9BA6e922C183C681b6EEaeeB9f only pays out a deposit"],
+ ["X Layer term book", "0xdecd48dae74c03d59c24dc3644b4765e509ac8cb"],
  ["BSC rebate", LOCKED_REBATE.bsc],
  ["X Layer rebate", LOCKED_REBATE.xlayer],
  ["Red-packet stamp", RED_STAMP],

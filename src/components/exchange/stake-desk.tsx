@@ -59,6 +59,7 @@ import {
   type TermState,
 } from "@/lib/tape-term";
 import { formatUnits } from "viem";
+import { BscTapePools } from "@/components/exchange/bsc-tape-pools";
 
 const BEM_TERMS = [
   { id: 0, zh: "三个月", en: "3 mo" },
@@ -264,8 +265,11 @@ export function StakeDesk() {
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <p className="text-xs tracking-widest text-gold">X Layer · TAPELIQUID</p>
+        <p className="text-xs tracking-widest text-ink/45">TAPELIQUID</p>
         <h2 className="font-display text-3xl italic">{zh ? "质押" : "Stake"}</h2>
+        <p className="mt-1 text-xs leading-5 text-ink/55">
+          {zh ? "琥珀色为 BSC。玫瑰色为 X Layer。" : "Amber is BSC. Rose is X Layer."}
+        </p>
       </div>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border border-gold/50 bg-card px-3 py-2 text-xs text-ink/70">
         <span>
@@ -281,9 +285,12 @@ export function StakeDesk() {
         </span>
       </p>
 
-      <details className="stake-bem border p-3">
+      <BscTapePools account={account} zh={zh} />
+
+      <details className="stake-bem stake-xl border p-3">
         <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-display text-2xl italic">
-          <span className="stake-pip" style={{ background: "#8fbfb4" }} />
+          <span className="stake-pip" style={{ background: "#c96b86" }} />
+          <span className="stake-mark">X LAYER</span>
           {zh ? "BEM / TAPE 官方池" : "Official BEM / TAPE"}
         </summary>
         <p className="mt-1 break-all font-mono text-xs text-ink/60">
@@ -483,9 +490,10 @@ export function StakeDesk() {
         </form>
       </details>
 
-      <details className="stake-okb border p-3">
+      <details className="stake-okb stake-xl border p-3">
         <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-display text-2xl italic">
-          <span className="stake-pip" style={{ background: "#9eb0d4" }} />
+          <span className="stake-pip" style={{ background: "#c96b86" }} />
+          <span className="stake-mark">X LAYER</span>
           {zh ? "OKB / TAPE 官方池" : "Official OKB / TAPE"}
         </summary>
         <p className="mt-1 break-all font-mono text-xs text-ink/60">
@@ -680,10 +688,11 @@ export function StakeDesk() {
         </form>
       </details>
 
-      <details className="stake-old border p-3">
+      <details className="stake-old stake-xl border p-3">
         <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-          <span className="stake-pip bg-ink/35" />
-          {zh ? "以前的池子质押" : "Earlier pool stake"}
+          <span className="stake-pip" style={{ background: "#c96b86" }} />
+          <span className="stake-mark">X LAYER</span>
+          {zh ? "以前的 TAPE 池 · 只撤回" : "Earlier TAPE pool · withdraw only"}
         </summary>
         <ul className="mt-2 max-h-64 overflow-auto border border-gold/40">
           {lp.map((row) => {
@@ -1099,9 +1108,10 @@ export function StakeDesk() {
         </form>
       </article>
 
-      <article className="stake-tape border p-3">
+      <article className="stake-tape stake-xl border p-3">
         <h3 className="flex items-center gap-2 font-display text-2xl italic">
-          <span className="stake-pip" style={{ background: "#8f2d51" }} />
+          <span className="stake-pip" style={{ background: "#c96b86" }} />
+          <span className="stake-mark">X LAYER</span>
           TAPE
         </h3>
         <p className="mt-1 text-xs leading-5 text-ink/60">

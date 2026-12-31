@@ -35,6 +35,7 @@ import {
   TAPE_USDT,
   type TapePosition,
 } from "@/lib/tape-pool";
+import { TAPE_BSC } from "@/lib/tape-bridge";
 import { readOpenBook } from "@/lib/tape-open-candles";
 import { PayDesk } from "@/components/exchange/pay-desk";
 import { HashWallet } from "@/components/exchange/share-spot";
@@ -97,7 +98,7 @@ type Worth = {
 const erc20Abi = parseAbi(["function transfer(address to, uint256 amount) returns (bool)"]);
 
 function place(rows: Worth[]): Worth[] {
-  const pin = (key: string) => (key === "tape" ? 0 : key.startsWith("hash-") ? 1 : key === "bem" || key === "xbem" ? 2 : 3);
+  const pin = (key: string) => (key === "tape" || key === "btape" ? 0 : key.startsWith("hash-") ? 1 : key === "bem" || key === "xbem" ? 2 : 3);
   return [...rows].sort((a, b) => {
     const rank = pin(a.key) - pin(b.key);
     if (rank) return rank;
@@ -346,7 +347,7 @@ export function AccountCenter({ giftOpen = false }: { giftOpen?: boolean }) {
     const load = async () => {
       const mine = ++flight;
       const keys = Object.keys(ERC_BOOKS) as ErcKey[];
-      const [bal, purse, bemRaw, bnbRaw, okbRaw, ercBal, pool, mark, upRaw, taiRaw, taiBook, upPx, taiPx] = await Promise.all([
+      const [bal, purse, bemRaw, bnbRaw, okbRaw, ercBal, pool, mark, upRaw, taiRaw, taiBook, upPx, taiPx, bscTape] = await Promise.all([
         readBalances(account).catch(() => null),
         readOkbPurse(account).catch(() => null),
         bemPrice().catch(() => ""),
@@ -360,6 +361,7 @@ export function AccountCenter({ giftOpen = false }: { giftOpen?: boolean }) {
         readTaiRelease(account).catch(() => null),
         quoteUpUsdt("sell", 10n ** 18n).then((out) => Number(formatUnits(out, 18))).catch(() => 0),
         quoteTaiUsdt("sell", 10n ** 18n).then((out) => Number(formatUnits(out, 18))).catch(() => 0),
+        readAsset(account, TAPE_BSC).catch(() => 0n),
       ]);
       if (dead || mine !== flight) return;
       const bnbUsd = num(bnbRaw);
@@ -475,6 +477,18 @@ export function AccountCenter({ giftOpen = false }: { giftOpen?: boolean }) {
         });
       }
       const tapePx = mark && mark.price > 0 ? mark.price : 0;
+      add({
+        key: "btape",
+        name: "BSC TAPE",
+        qty: qtyOf(bscTape, 8, 4),
+        px: tapePx > 0 ? `${tapePx.toFixed(4)} USDT` : "—",
+        usd: tapePx > 0 ? Number(formatUnits(bscTape, 8)) * tapePx : null,
+        chain: "bsc",
+        kind: "erc20",
+        token: TAPE_BSC,
+        decimals: 8,
+        raw: bscTape,
+      });
       if (pool) {
         add({
           key: "tape",
