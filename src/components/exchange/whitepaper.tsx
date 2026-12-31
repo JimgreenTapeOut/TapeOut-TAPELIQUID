@@ -44,7 +44,7 @@ const zhBody: Section[] = [
  "TAI 现货走内盘池 0x0B68BF3a5af7538F0013F79a3fe0427D3e231B08，代币是 0x60A764cc6d9242f272C5605BCF036Fc6A3F2EFbe。买入 50% 马上到账，50% 按 14 天释放，不会过期。卖出不受这条例限制。页面只授这一笔要用的数量给这个池。红包任务里的买入，立刻到账的一半进做任务的钱包，未释放的一半留在红包合约上。",
  "官方 TAPE 池 0x58eaD5b41Cfd3627791D439402dd65571c286484：编号 0 付出 BEM，编号 1 付出 OKB，没有 USDT0。换成 USDT0 要先拿到 OKB 再换。兑换前对不上收到的币就不上链。手续费进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D，不是多签。",
  `X Layer 桥 ${TAPE_ADAPTER} 锁定已有 TAPE。BSC TAPE ${TAPE_BSC} 只在收到这笔锁定后铸造，8 位小数。没有公开增发。两边所有者是该链多签。`,
- `BSC 质押池 ${BSC_TAPE_POOLS}。七个池：BNB/TAPE、DAGOU/TAPE、TAI/TAPE、UP/TAPE、BEM/TAPE、CBTC/TAPE、FAI/TAPE。首笔确定比例，其后按储备比例加入。期限 90、180、365、730 天，到期前不能取出。兑换费 0.20% 留在池内，按份额分配。年化按前一个完整日的手续费计算，不是承诺。合约没有管理员。仓位只能由本人到期后取出。`,
+ `BSC 质押池 ${BSC_TAPE_POOLS}。七个池：BNB/TAPE、DAGOU/TAPE、TAI/TAPE、UP/TAPE、BEM/TAPE、CBTC/TAPE、FAI/TAPE。首笔确定比例，其后按储备比例加入。期限 90、180、365、730 天，到期前不能取出。兑换费 0.20% 留在池内，另 0.20% 进 BSC 多签。年化只算留在池内的那一笔，不是承诺。合约没有管理员。仓位只能由本人到期后取出。`,
  "工房订单簿按张卖电路，卖方实收 99.8%。日产能价是估算，没开工不是到账。电路转给别人之后，新主人要在挖矿页重新开工，可以单张或全选。合约没有批量开工，每张签一次。开工时，转出前还没领的 TAPE 打给上一任。",
  ],
  },
@@ -85,7 +85,7 @@ const zhBody: Section[] = [
  {
  h: "地址",
  ps: [
- "X Layer 官方 TAPE 池的 0.20% 进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D，不是多签。BSC 质押池的 0.20% 留在该池。其他台费进该链多签。活着的合约在下面的表。",
+ "X Layer 官方 TAPE 池的 0.20% 进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D，不是多签。BSC 质押池另有 0.20% 进 BSC 多签，池内再留 0.20% 给份额。其他台费进该链多签。活着的合约在下面的表。",
  "Circuit Punk 基金会地址是 0xb488b512b8d10cea5944ca2a1702cbd85fe84d7c。",
  ],
  },
@@ -119,7 +119,7 @@ const en: Section[] = [
  "TAI spot uses the inner pool 0x0B68BF3a5af7538F0013F79a3fe0427D3e231B08. The token is 0x60A764cc6d9242f272C5605BCF036Fc6A3F2EFbe. A buy fills 50% now and vests 50% over 14 days. It does not expire. A sell is not on that schedule. The page approves only the amount of that trade to this pool. A red-packet buy pays the instant half to the trader. The vesting half stays on the packet.",
  "Official TAPE pool 0x58eaD5b41Cfd3627791D439402dd65571c286484: index 0 pays BEM, index 1 pays OKB. It does not pay USDT0. A sale into USDT0 takes OKB first, then converts it. The page does not send a swap whose received asset does not match. The fee goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D, not the multisig.",
  `The X Layer bridge ${TAPE_ADAPTER} locks existing TAPE. BSC TAPE ${TAPE_BSC} mints only after that lock, at 8 decimals. There is no public mint. Each side is owned by that chain's multisig.`,
- `BSC pools ${BSC_TAPE_POOLS}: BNB/TAPE, DAGOU/TAPE, TAI/TAPE, UP/TAPE, BEM/TAPE, CBTC/TAPE, FAI/TAPE. The first deposit sets the ratio. Later deposits match reserves. Locks are 90, 180, 365 and 730 days. Nothing leaves early. The 0.20% swap fee stays in the pool and is shared by shares. APR uses the previous full day and is not a promise. No administrator. Only the owner can withdraw, and only after the lock.`,
+ `BSC pools ${BSC_TAPE_POOLS}: BNB/TAPE, DAGOU/TAPE, TAI/TAPE, UP/TAPE, BEM/TAPE, CBTC/TAPE, FAI/TAPE. The first deposit sets the ratio. Later deposits match reserves. Locks are 90, 180, 365 and 730 days. Nothing leaves early. A swap leaves 0.20% in the pool and sends 0.20% to the BSC multisig. APR counts only the amount left in the pool and is not a promise. No administrator. Only the owner can withdraw, and only after the lock.`,
  "The workshop book sells a circuit whole. The seller receives 99.8%. A day-price is an estimate, not a receipt. After a circuit is transferred, the new owner starts it again on the mining page, one at a time or all selected. The contract has no batch start, so each one is signed. TAPE not yet claimed goes to the previous owner when it starts.",
  ],
  },
@@ -160,7 +160,7 @@ const en: Section[] = [
  {
  h: "Addresses",
  ps: [
- "The X Layer TAPE pool's 0.20% goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D, not the multisig. The BSC pools keep their 0.20% inside the pool. Other desk fees go to that chain's multisig. Live contracts are in the table below.",
+ "The X Layer TAPE pool's 0.20% goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D, not the multisig. The BSC pools send another 0.20% to the BSC multisig and leave 0.20% in the pool. Other desk fees go to that chain's multisig. Live contracts are in the table below.",
  "The Circuit Punk foundation address is 0xb488b512b8d10cea5944ca2a1702cbd85fe84d7c.",
  ],
  },
@@ -172,7 +172,7 @@ const specZh = [
  ["减半", "210,000 × 600 秒，约 4 年。销毁不改变日排放"],
  ["权重", "H = b* × P × q。q 最高 4。引用其他电路则 H = 0"],
  ["分配", "已验证 99%，未验证 1%。开排第一周未验证为 0"],
- ["台费", "X Layer 官方 TAPE 池 0.20% 进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D。BSC 质押池 0.20% 留在池内。其他台另收付出金额的 0.20%，进该链多签"],
+ ["台费", "X Layer 官方 TAPE 池 0.20% 进 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D。BSC 质押池：0.20% 留在池内，另 0.20% 进 BSC 多签。其他台另收付出金额的 0.20%，进该链多签"],
  ["现货", "工房订单簿已上线。X Layer 官方池可加 BEM/TAPE 与 OKB/TAPE。BSC 另有七个 TAPE 池"],
  ["加池锁定期", "X Layer 官方池：三个月、六个月、一年、两年。BSC：90、180、365、730 天。到期才能取"],
  ["分红锁仓", "三个月、六个月、九个月、一年、两年、三年。到期才能取本金"],
@@ -196,7 +196,7 @@ const specEn = [
  ["Halving", "210,000 × 600 seconds, about four years. Burns do not change the daily amount"],
  ["Weight", "H = b* × P × q. q stops at 4. A netlist that calls another circuit has H = 0"],
  ["Split", "Verified 99%, unverified 1%. Unverified is 0 in the first week"],
- ["Desk fee", "The X Layer TAPE pool's 0.20% goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D. The BSC pools keep 0.20% inside the pool. Other desks charge 0.20% of what is paid, to that chain's multisig"],
+ ["Desk fee", "The X Layer TAPE pool's 0.20% goes to 0x823b9F6A93Ac44Ce5A469823A336c15b6117054D. BSC pools leave 0.20% in the pool and send 0.20% to the BSC multisig. Other desks charge 0.20% of what is paid, to that chain's multisig"],
  ["Spot", "The workshop book is live. The X Layer official pool still takes BEM/TAPE and OKB/TAPE. BSC has seven TAPE pools"],
  [
  "Pool lock",
@@ -493,12 +493,6 @@ export function Whitepaper() {
  <details
  key={section.h}
  id={`paper-${i}`}
- ref={(node) => {
- if (i === 0 && node && node.dataset.primed !== "1") {
- node.open = true;
- node.dataset.primed = "1";
- }
- }}
  className="scroll-mt-24 border-t border-gold/30 pt-3"
  >
  <summary className="cursor-pointer">

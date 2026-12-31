@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-/// Seven BSC pools. Swap fee is 0.20% and stays in the reserves, so every share grows.
+/// Seven BSC pools. A swap pays 0.20% into the reserves and 0.20% to the BSC multisig.
 /// A position can be removed only by its owner, and only after the lock.
-/// There is no owner and no function that pays any other address.
+/// There is no owner and no function that pays reserves to any other address.
 contract BscTapePools {
     uint256 public constant FEE_BPS = 20;
+    uint256 public constant DESK_BPS = 20;
     uint256 public constant BPS = 10_000;
+    address public constant FEE_TO = 0xE51C19aE6E4261Ed329CC54F1120Cf0Ae09364Bd;
     uint256 internal constant MIN_LIQ = 1000;
     uint8 public constant POOLS = 7;
 
@@ -99,10 +101,13 @@ contract BscTapePools {
         if (p.shares == 0) return (0, 0);
         uint256 rin = zeroIn ? p.r0 : p.r1;
         uint256 rout = zeroIn ? p.r1 : p.r0;
-        fee = amountIn * FEE_BPS / BPS;
-        uint256 inWithFee = amountIn * (BPS - FEE_BPS);
-        out = rout * inWithFee / (rin * BPS + inWithFee);
-        if (out == 0 || out >= rout) return (fee, 0);
+        uint256 lpFee = amountIn * FEE_BPS / BPS;
+        uint256 deskFee = amountIn * DESK_BPS / BPS;
+        fee = lpFee;
+        if (lpFee + deskFee >= amountIn) return (fee, 0);
+        uint256 inWithFee = amountIn - lpFee - deskFee;
+        out = rout * inWithFee / (rin + inWithFee);
+        if (out == 0 || out >= rout) return (lpFee, 0);
     }
 
     /// First deposit sets the price. Later deposits must match the current reserve ratio exactly.
@@ -184,20 +189,23 @@ contract BscTapePools {
         }
         uint256 rin = zeroIn ? p.r0 : p.r1;
         uint256 rout = zeroIn ? p.r1 : p.r0;
-        uint256 fee = got * FEE_BPS / BPS;
-        uint256 inWithFee = got * (BPS - FEE_BPS);
-        out = rout * inWithFee / (rin * BPS + inWithFee);
+        uint256 lpFee = got * FEE_BPS / BPS;
+        uint256 deskFee = got * DESK_BPS / BPS;
+        if (lpFee + deskFee >= got) revert Bad();
+        uint256 inWithFee = got - lpFee - deskFee;
+        out = rout * inWithFee / (rin + inWithFee);
         if (out == 0 || out < minOut || out >= rout) revert Bad();
         _roll(p);
         if (zeroIn) {
-            p.r0 += got;
+            p.r0 += got - deskFee;
             p.r1 -= out;
-            p.day0 += fee;
+            p.day0 += lpFee;
         } else {
-            p.r1 += got;
+            p.r1 += got - deskFee;
             p.r0 -= out;
-            p.day1 += fee;
+            p.day1 += lpFee;
         }
+        if (deskFee > 0) _pay(tokenIn, FEE_TO, deskFee);
         _pay(tokenOut, msg.sender, out);
     }
 

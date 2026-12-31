@@ -170,11 +170,14 @@ export function BscTapePools({ account, zh }: { account: string | null; zh: bool
         <span className="stake-mark">BSC</span>
         {zh ? "TAPE 质押池" : "TAPE pools"}
       </summary>
-      <p className="mt-1 text-xs leading-5 text-ink/60">
-        {zh
-          ? "BNB/TAPE、DAGOU/TAPE、TAI/TAPE、UP/TAPE、BEM/TAPE、CBTC/TAPE、FAI/TAPE。首笔确定比例，其后按储备比例加入。期限 90、180、365、730 天，到期前不能取出。兑换费 0.20% 留在池内，按份额分配。年化按前一个完整日的手续费计算，不是承诺。合约没有管理员。仓位只能由本人到期后取出。"
-          : "BNB/TAPE, DAGOU/TAPE, TAI/TAPE, UP/TAPE, BEM/TAPE, CBTC/TAPE, FAI/TAPE. The first deposit sets the ratio. Later deposits match reserves. Locks are 90, 180, 365 and 730 days. Nothing leaves early. The 0.20% swap fee stays in the pool and is shared by shares. APR uses the previous full day and is not a promise. No administrator. Only the owner can withdraw, and only after the lock."}
-      </p>
+      <details className="mt-1 text-xs leading-5 text-ink/60">
+        <summary className="min-h-8 cursor-pointer">{zh ? "说明" : "Note"}</summary>
+        <p className="mt-1">
+          {zh
+            ? "BNB/TAPE、DAGOU/TAPE、TAI/TAPE、UP/TAPE、BEM/TAPE、CBTC/TAPE、FAI/TAPE。首笔确定比例，其后按储备比例加入。期限 90、180、365、730 天，到期前不能取出。兑换费 0.20% 留在池内，另 0.20% 进 BSC 多签。年化只算留在池内的那一笔。合约没有管理员。仓位只能由本人到期后取出。"
+            : "BNB/TAPE, DAGOU/TAPE, TAI/TAPE, UP/TAPE, BEM/TAPE, CBTC/TAPE, FAI/TAPE. The first deposit sets the ratio. Later deposits match reserves. Locks are 90, 180, 365 and 730 days. Nothing leaves early. A swap leaves 0.20% in the pool and sends 0.20% to the BSC multisig. APR counts only the amount left in the pool. No administrator. Only the owner can withdraw, and only after the lock."}
+        </p>
+      </details>
       {live === false ? (
         <div className="mt-3 grid gap-2">
           <p className="text-sm">{zh ? "池子还没部署。" : "The pools are not deployed."}</p>
@@ -403,7 +406,7 @@ export function BscTapePools({ account, zh }: { account: string | null; zh: bool
                   swapBscTapePool(account, pick, zeroIn, bscPoolUnits(swapAmt, zeroIn ? meta.dec0 : meta.dec1))
                     .then(() => {
                       setSwapAmt("");
-                      say(zh ? "已兑换。手续费留在池子里。" : "Swapped. The fee stayed in the pool.");
+                      say(zh ? "已兑换。千分之二留在池内，千分之二已进多签。" : "Swapped. 0.20% stayed in the pool. 0.20% went to the multisig.");
                     })
                     .catch(fail)
                     .finally(() => setBusy(false));
@@ -428,7 +431,7 @@ export function BscTapePools({ account, zh }: { account: string | null; zh: bool
                 </label>
                 <p className="text-xs text-ink/60">
                   {zh ? "大约到账" : "About"} {swapOut ?? "—"} {zeroIn ? meta.symbol1 : meta.symbol0}
-                  {zh ? "。千分之二留在池子里。" : ". 0.20% stays in the pool."}
+                  {zh ? "。池内千分之二，多签千分之二。" : ". 0.20% stays in the pool. 0.20% goes to the multisig."}
                 </p>
                 <button type="submit" disabled={busy || !account || !swapOut} className="min-h-11 border border-gold text-sm disabled:opacity-40">
                   {zh ? "兑换" : "Swap"}

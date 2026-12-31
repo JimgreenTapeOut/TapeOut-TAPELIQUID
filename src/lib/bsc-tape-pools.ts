@@ -18,7 +18,7 @@ import { TAPE_BSC } from "@/lib/tape-bridge";
 import { ensureProvider } from "@/lib/wallet";
 
 export const BSC_TAPE_POOLS_FACTORY = "0x4e59b44847b379578588920cA78FbF26c0B4956C" as const;
-export const BSC_TAPE_POOLS_SALT = keccak256(toHex("tapeliquid-bsc-tape-pools-v1"));
+export const BSC_TAPE_POOLS_SALT = keccak256(toHex("tapeliquid-bsc-tape-pools-v2"));
 
 function create2(init: Hex): Hex {
   const hash = keccak256(concat(["0xff", BSC_TAPE_POOLS_FACTORY, BSC_TAPE_POOLS_SALT, keccak256(init)]));
