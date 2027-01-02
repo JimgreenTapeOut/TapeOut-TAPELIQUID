@@ -11,6 +11,18 @@ An ALPHA claim does not take a score from the caller. The score contract checks 
 X: https://x.com/TAPELIQUID
 Telegram: https://t.me/+JN0c8XGQpIkxNTRh
 
+
+## Token
+
+X Layer TAPE is `TapeToken` in [contracts/TapeMine.sol](contracts/TapeMine.sol). The miner deploys it. `mint` accepts only that miner. Cap 21,000,000. 8 decimals. No owner, no pause, no second mint path.
+
+| | |
+| --- | --- |
+| TAPE | `0x8f2d517D3d62019CD8D7F08ae178Be05BBb6EBE3` |
+| Miner | `0x60b1B7cAE1BBD0e84AC3e1e43F933712F3ab67E8` |
+
+BSC TAPE is [contracts/TapeBsc.sol](contracts/TapeBsc.sol), `0x0870792f4eab9973a2C22f47e8aA599121564bC7`. It is a LayerZero OFT. Only a message from the X Layer lock can mint. 8 decimals.
+
 ## Run
 
 ```bash
