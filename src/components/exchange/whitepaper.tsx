@@ -168,6 +168,7 @@ const en: Section[] = [
 
 const specZh = [
  ["硬顶", "21,000,000 TAPE，8 位小数，无预挖，无团队份额"],
+ ["源码", "公开。X Layer 的 TapeToken 只由矿工铸造。BSC 的 TAPE 只由桥消息铸造"],
  ["日排放", "每天 7,200。合约里没有改档入口"],
  ["减半", "210,000 × 600 秒，约 4 年。销毁不改变日排放"],
  ["权重", "H = b* × P × q。q 最高 4。引用其他电路则 H = 0"],
@@ -192,6 +193,7 @@ const specZh = [
 
 const specEn = [
  ["Cap", "21,000,000 TAPE, 8 decimals, no premine, no team share"],
+ ["Source", "Public. X Layer TapeToken mints only from the miner. BSC TAPE mints only from a bridge message"],
  ["Daily emission", "7,200 a day. The contract has no switch"],
  ["Halving", "210,000 × 600 seconds, about four years. Burns do not change the daily amount"],
  ["Weight", "H = b* × P × q. q stops at 4. A netlist that calls another circuit has H = 0"],
@@ -223,6 +225,7 @@ const specEn = [
 const nowZh = [
  ["TAPE", TAPE],
  ["挖矿", TAPE_MINE],
+ ["代币源码", "contracts/TapeMine.sol，BSC 为 contracts/TapeBsc.sol"],
  ["排放", "每天 7,200，从部署起。没有改率入口"],
  ["权重", "现在按门数。P = 1。q 不能大于 1"],
  ["总供应", "只随领取增加"],
@@ -271,6 +274,7 @@ const nowZh = [
 const nowEn = [
  ["TAPE", TAPE],
  ["Mine", TAPE_MINE],
+ ["Token source", "contracts/TapeMine.sol. BSC is contracts/TapeBsc.sol"],
  ["Emission", "7,200 a day from deployment. No rate switch"],
  ["Weight", "Gate count now. P = 1. q cannot be above 1"],
  ["Supply", "Grows only when claimed"],
@@ -475,6 +479,17 @@ export function Whitepaper() {
  >
  <span className="block text-[11px] tracking-widest text-gold">TAPE</span>
  <span className="mt-1 block break-all font-mono text-xs">{TAPE}</span>
+ </a>
+ <a
+ className="border border-gold/40 px-3 py-3"
+ href="https://github.com/JimgreenTapeOut/TapeOut-TAPELIQUID/blob/main/contracts/TapeMine.sol"
+ target="_blank"
+ rel="noreferrer"
+ >
+ <span className="block text-[11px] tracking-widest text-gold">
+ {zh ? "代币源码" : "Token source"}
+ </span>
+ <span className="mt-1 block break-all font-mono text-xs">TapeMine.sol · TapeBsc.sol</span>
  </a>
  <a
  className="border border-gold/40 px-3 py-3"
